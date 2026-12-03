@@ -52,9 +52,9 @@ validation, execution evidence), Section 4.2 rows Graph / GraphAlgorithms / Vali
 
 ## Partner 2 — Ali (branch `ali`)
 
-Owns everything under `deliverable_2/include/game/`, `deliverable_2/src/game/` and
-`deliverable_2/src/main.cpp`. Consumes the engine only through `GraphAlgorithms`,
-`AlgoTrace` and `Validator`; never reimplements an algorithm.
+Owns everything under `deliverable_2/include/game/`, `deliverable_2/src/game/`,
+`deliverable_2/tests/game/` and `deliverable_2/src/main.cpp`. Consumes the engine only
+through `GraphAlgorithms`, `AlgoTrace` and `Validator`; never reimplements an algorithm.
 
 | Spec module | Files | Responsibility |
 |-------------|-------|----------------|
@@ -63,11 +63,41 @@ Owns everything under `deliverable_2/include/game/`, `deliverable_2/src/game/` a
 | StatePanel | `include/game/StatePanel.h`, `src/game/StatePanel.cpp` | Queue, stack, distance table, selected edges, flow values |
 | ScoreManager | `include/game/ScoreManager.h`, `src/game/ScoreManager.cpp` | Heat, mistakes, heat capacity formula, stars |
 | Animation Controller | `include/game/AnimationController.h` | Steps through the `AlgoTrace` the engine returns |
-| Level Controller + screens | `include/game/Game.h`, `src/game/Game.cpp`, `src/main.cpp` | Main menu, campaign map, level screen, result view; Run / Step / Restart; vertex and edge selection |
+| Level Controller | `include/game/MissionSession.h`, `src/game/MissionSession.cpp` | Every mission rule: what a click means, when it is a mistake, the feedback line, win and loss. No SFML, so it is testable without a window |
+| Screens | `include/game/Game.h`, `src/game/Game.cpp`, `src/game/GameScreens.cpp`, `src/main.cpp` | Main menu, campaign map, level screen, result view, instructions; Run / Step / Restart; window, keyboard and mouse |
+| (theme) | `include/game/Theme.h`, `include/game/CanvasOverlay.h` | Section 6.3 colour / line-style / badge table; the overlay record the renderer draws from |
+| (testing) | `tests/game/MissionTests.cpp` | Plays all ten missions headless: 62 cases, 429 checks |
+| (evidence) | `include/game/Screenshots.h`, `src/game/Screenshots.cpp` | `--shots` mode: renders all sixteen screens to PNG for Section 7.2 evidence |
 
 **Deliverables covered:** Section 2 (heat, scoring), Section 3 (ten missions), Section 6
 (screens, controls, visual conventions), Section 4.2 rows LevelManager / Renderer /
 StatePanel / ScoreManager / Animation Controller.
+
+### Ali's commit sequence
+
+1. `feat(game/theme): Section 6.3 visual conventions with non-colour cues`
+2. `feat(game/levels): ten campaign graphs, missions and reference outcomes`
+3. `feat(game/score): heat, mistakes and stars`
+4. `feat(game/render): graph canvas with colour, line style and badge`
+5. `feat(game/panel): algorithm state panel`
+6. `merge: take Awais's max-flow state-table fix into the game branch`
+7. `feat(game/anim): animation controller`
+8. `feat(game/screens): menu, campaign map, level screen and result view`
+9. `build: link SFML 3 statically, and probe for a font quietly`
+10. `docs: game layer documentation and README`
+11. `docs: state the one std::optional in the project up front`
+12. `refactor(game): lift the mission rules out of Game into MissionSession`
+13. `test(game): play every mission, without opening a window`
+14. `fix(game): Mission 2.1 was unwinnable - heat must come from the route`
+15. `feat(game): draw every screen to a PNG, so the interface can be looked at`
+
+Commit 6 is where the engine fix travelled in the direction the branch model expects:
+Awais corrected Edmonds-Karp's final state record on `awais`, and `ali` merged it rather
+than patching a copy.
+
+Commits 12 to 15 are one piece of work. Lifting the rules out of the window layer is what
+made the campaign playable by a test program; that test program then found Mission 2.1 to
+be unwinnable, which no amount of reading the code had revealed.
 
 ---
 
@@ -86,6 +116,18 @@ Validator::checkX(graph, result)            ->  ValidationReport
 `vertexState[]` and `edgeState[]` carry the Section 6.3 state codes (`VisState::UNVISITED`,
 `CURRENT`, `FRONTIER`, `VISITED`, `ACCEPTED`, `REJECTED`). The renderer maps a code to a
 colour and a second cue; the engine never knows what a colour is.
+
+The seam is checked mechanically rather than trusted. Two test targets exist, and
+**neither is given an SFML include path**:
+
+```sh
+mingw32-make run-tests           # Awais: 30 cases, 183 checks  — the engine
+mingw32-make run-mission-tests   # Ali:   62 cases, 429 checks  — the ten missions
+```
+
+The engine target compiling without SFML shows no algorithm has learned about drawing. The
+mission target compiling without SFML shows no game rule has drifted into a file that
+draws. If either boundary were crossed, the corresponding build would stop.
 
 ---
 

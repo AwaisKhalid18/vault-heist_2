@@ -1,10 +1,11 @@
 # Vault Heist: The Escape Network - Deliverable 02
 #
-#   mingw32-make tests      build the engine test suite (no SFML needed at all)
-#   mingw32-make run-tests  build it and run it
-#   mingw32-make evidence   regenerate docs/TEST_REPORT.txt and docs/EXECUTION_EVIDENCE.txt
-#   mingw32-make game       build the playable campaign (needs SFML 3)
-#   mingw32-make all        both
+#   mingw32-make run-tests          build and run the engine suite   (no SFML needed)
+#   mingw32-make run-mission-tests  build and run the ten missions   (no SFML needed)
+#   mingw32-make run-all-tests      both suites
+#   mingw32-make evidence           regenerate the three docs/ reports
+#   mingw32-make game               build the playable campaign      (needs SFML 3)
+#   mingw32-make all                tests and game
 #   mingw32-make clean
 #
 # The two targets are deliberately separate. The engine (Partner 1, Awais) must build and
@@ -36,7 +37,7 @@ CORE_SRC := $(wildcard src/core/*.cpp)
 GAME_SRC := $(wildcard src/game/*.cpp) src/main.cpp
 TEST_SRC := $(wildcard tests/*.cpp)
 
-.PHONY: all tests game mission-tests run-tests run-mission-tests evidence clean
+.PHONY: all tests game mission-tests run-tests run-mission-tests run-all-tests evidence clean
 
 all: tests game
 
@@ -62,12 +63,14 @@ $(BUILD)/vaultheist.exe: $(CORE_SRC) $(GAME_SRC)
 	@mkdir -p $(BUILD)
 	$(CXX) $(GAME_CXXFLAGS) -o $@ $(CORE_SRC) $(GAME_SRC) $(GAME_LDFLAGS)
 
-run-tests: tests
+run-tests: $(BUILD)/engine_tests.exe
 	./$(BUILD)/engine_tests.exe
-	./$(BUILD)/mission_tests.exe
 
 run-mission-tests: $(BUILD)/mission_tests.exe
 	./$(BUILD)/mission_tests.exe
+
+# Both suites, one after the other.
+run-all-tests: run-tests run-mission-tests
 
 evidence: tests
 	./$(BUILD)/engine_tests.exe > docs/TEST_REPORT.txt
