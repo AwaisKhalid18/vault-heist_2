@@ -248,7 +248,12 @@ AlgoResult GraphAlgorithms::edmondsKarp(const Graph& graph, int source, int sink
             }
         }
         report.auxValues.resize(m, 0);
-        for (int e = 0; e < m; e = e + 1) { report.auxValues[e] = flow.at(e); }
+        // Residual capacity, the same quantity every other step in this trace carries.
+        // The flow itself is in result.edgeFlow, so nothing is lost by keeping one meaning
+        // for the table: a panel reading auxValues never has to ask which step it is on.
+        for (int e = 0; e < m; e = e + 1) {
+            report.auxValues[e] = graph.edge(e).capacity - flow.at(e);
+        }
         report.auxList = result.minCutEdges;
         report.runningValue = result.value;
     }
