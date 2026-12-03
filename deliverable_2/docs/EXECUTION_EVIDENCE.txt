@@ -1,0 +1,862 @@
+
+#########################################################################
+#  VAULT HEIST - ALGORITHM EXECUTION EVIDENCE (specification 7.2)       #
+#########################################################################
+
+=========================================================================
+ BFS - breadth-first traversal
+=========================================================================
+
+1. INITIAL GRAPH AND INPUT PARAMETERS
+
+   parameters: source = Vault
+
+   adjacency list
+Vault     -> Market(4), Docks(1)
+Market    -> Vault(4), Docks(2), Bridge(5)
+Docks     -> Vault(1), Market(2), Bridge(8)
+Bridge    -> Market(5), Docks(8), Tower(3)
+Tower     -> Bridge(3), Airfield(6)
+Airfield  -> Tower(6)
+
+   edge list
+  0  Vault      -- Market     w=   4  cap=   0
+  1  Vault      -- Docks      w=   1  cap=   0
+  2  Market     -- Docks      w=   2  cap=   0
+  3  Market     -- Bridge     w=   5  cap=   0
+  4  Docks      -- Bridge     w=   8  cap=   0
+  5  Bridge     -- Tower      w=   3  cap=   0
+  6  Tower      -- Airfield   w=   6  cap=   0
+
+2. INTERMEDIATE ALGORITHM STATES (28 in total)
+
+   step   0  Start BFS at Vault. Distances count streets crossed, not travel cost.
+            Queue: Vault
+   step   1  Dequeue Vault at distance 0. It is the oldest district on the frontier, so BFS settles it next.
+   step   2  Discover Market from Vault at distance 1. Enqueue it; this street becomes its parent link.
+            Queue: Market
+   step   3  Discover Docks from Vault at distance 1. Enqueue it; this street becomes its parent link.
+            Queue: Market, Docks
+   step   4  Vault is fully explored.
+            Queue: Market, Docks
+   step   5  Dequeue Market at distance 1. It is the oldest district on the frontier, so BFS settles it next.
+            Queue: Docks
+   step   6  Street to Vault leads somewhere already discovered, so BFS ignores it. This is why every reachable district is visited exactly once.
+            Queue: Docks
+   step   7  Street to Docks leads somewhere already discovered, so BFS ignores it. This is why every reachable district is visited exactly once.
+            Queue: Docks
+   step   8  Discover Bridge from Market at distance 2. Enqueue it; this street becomes its parent link.
+            Queue: Docks, Bridge
+   step   9  Market is fully explored.
+            Queue: Docks, Bridge
+   step  10  Dequeue Docks at distance 1. It is the oldest district on the frontier, so BFS settles it next.
+            Queue: Bridge
+   step  11  Street to Vault leads somewhere already discovered, so BFS ignores it. This is why every reachable district is visited exactly once.
+            Queue: Bridge
+   step  12  Street to Market leads somewhere already discovered, so BFS ignores it. This is why every reachable district is visited exactly once.
+            Queue: Bridge
+   step  13  Street to Bridge leads somewhere already discovered, so BFS ignores it. This is why every reachable district is visited exactly once.
+            Queue: Bridge
+   step  14  Docks is fully explored.
+            Queue: Bridge
+   step  15  Dequeue Bridge at distance 2. It is the oldest district on the frontier, so BFS settles it next.
+   step  16  Street to Market leads somewhere already discovered, so BFS ignores it. This is why every reachable district is visited exactly once.
+   step  17  Street to Docks leads somewhere already discovered, so BFS ignores it. This is why every reachable district is visited exactly once.
+   step  18  Discover Tower from Bridge at distance 3. Enqueue it; this street becomes its parent link.
+            Queue: Tower
+   step  19  Bridge is fully explored.
+            Queue: Tower
+   step  20  Dequeue Tower at distance 3. It is the oldest district on the frontier, so BFS settles it next.
+   step  21  Street to Bridge leads somewhere already discovered, so BFS ignores it. This is why every reachable district is visited exactly once.
+   step  22  Discover Airfield from Tower at distance 4. Enqueue it; this street becomes its parent link.
+            Queue: Airfield
+   step  23  Tower is fully explored.
+            Queue: Airfield
+   step  24  Dequeue Airfield at distance 4. It is the oldest district on the frontier, so BFS settles it next.
+   step  25  Street to Tower leads somewhere already discovered, so BFS ignores it. This is why every reachable district is visited exactly once.
+   step  26  Airfield is fully explored.
+   step  27  BFS from Vault reached 6 of 6 districts.
+
+3. FINAL ALGORITHM OUTPUT
+
+   BFS from Vault reached 6 of 6 districts.
+   success flag: true
+
+4. CORRECTNESS VERIFICATION (independent of the algorithm above)
+
+   PASS  every district appears in the traversal at most once
+   PASS  every parent link names a real street joining those two districts
+   PASS  the traversal reached exactly the 6 district(s) an independent sweep finds reachable from Vault
+
+   verdict: VERIFIED
+
+=========================================================================
+ DFS - depth-first traversal
+=========================================================================
+
+1. INITIAL GRAPH AND INPUT PARAMETERS
+
+   parameters: source = Vault
+
+   adjacency list
+Vault     -> Market(4), Docks(1)
+Market    -> Vault(4), Docks(2), Bridge(5)
+Docks     -> Vault(1), Market(2), Bridge(8)
+Bridge    -> Market(5), Docks(8), Tower(3)
+Tower     -> Bridge(3), Airfield(6)
+Airfield  -> Tower(6)
+
+   edge list
+  0  Vault      -- Market     w=   4  cap=   0
+  1  Vault      -- Docks      w=   1  cap=   0
+  2  Market     -- Docks      w=   2  cap=   0
+  3  Market     -- Bridge     w=   5  cap=   0
+  4  Docks      -- Bridge     w=   8  cap=   0
+  5  Bridge     -- Tower      w=   3  cap=   0
+  6  Tower      -- Airfield   w=   6  cap=   0
+
+2. INTERMEDIATE ALGORITHM STATES (22 in total)
+
+   step   0  Start DFS at Vault. DFS pushes a district, then dives as deep as it can before backing up.
+            Stack: Vault
+   step   1  Push Market. DFS goes deeper from Vault rather than finishing its other streets first.
+            Stack: Vault, Market
+   step   2  Vault is already on or off the stack, so this street is not a tree edge.
+            Stack: Vault, Market
+   step   3  Push Docks. DFS goes deeper from Market rather than finishing its other streets first.
+            Stack: Vault, Market, Docks
+   step   4  Vault is already on or off the stack, so this street is not a tree edge.
+            Stack: Vault, Market, Docks
+   step   5  Market is already on or off the stack, so this street is not a tree edge.
+            Stack: Vault, Market, Docks
+   step   6  Push Bridge. DFS goes deeper from Docks rather than finishing its other streets first.
+            Stack: Vault, Market, Docks, Bridge
+   step   7  Market is already on or off the stack, so this street is not a tree edge.
+            Stack: Vault, Market, Docks, Bridge
+   step   8  Docks is already on or off the stack, so this street is not a tree edge.
+            Stack: Vault, Market, Docks, Bridge
+   step   9  Push Tower. DFS goes deeper from Bridge rather than finishing its other streets first.
+            Stack: Vault, Market, Docks, Bridge, Tower
+   step  10  Bridge is already on or off the stack, so this street is not a tree edge.
+            Stack: Vault, Market, Docks, Bridge, Tower
+   step  11  Push Airfield. DFS goes deeper from Tower rather than finishing its other streets first.
+            Stack: Vault, Market, Docks, Bridge, Tower, Airfield
+   step  12  Tower is already on or off the stack, so this street is not a tree edge.
+            Stack: Vault, Market, Docks, Bridge, Tower, Airfield
+   step  13  Pop Airfield. Every street out of it has been looked at, so DFS backtracks.
+            Stack: Vault, Market, Docks, Bridge, Tower
+   step  14  Pop Tower. Every street out of it has been looked at, so DFS backtracks.
+            Stack: Vault, Market, Docks, Bridge
+   step  15  Pop Bridge. Every street out of it has been looked at, so DFS backtracks.
+            Stack: Vault, Market, Docks
+   step  16  Pop Docks. Every street out of it has been looked at, so DFS backtracks.
+            Stack: Vault, Market
+   step  17  Bridge is already on or off the stack, so this street is not a tree edge.
+            Stack: Vault, Market
+   step  18  Pop Market. Every street out of it has been looked at, so DFS backtracks.
+            Stack: Vault
+   step  19  Docks is already on or off the stack, so this street is not a tree edge.
+            Stack: Vault
+   step  20  Pop Vault. Every street out of it has been looked at, so DFS backtracks.
+   step  21  DFS from Vault reached 6 of 6 districts.
+
+3. FINAL ALGORITHM OUTPUT
+
+   DFS from Vault reached 6 of 6 districts.
+   success flag: true
+
+4. CORRECTNESS VERIFICATION (independent of the algorithm above)
+
+   PASS  every district appears in the traversal at most once
+   PASS  every parent link names a real street joining those two districts
+   PASS  the traversal reached exactly the 6 district(s) an independent sweep finds reachable from Vault
+
+   verdict: VERIFIED
+
+=========================================================================
+ Connected components
+=========================================================================
+
+1. INITIAL GRAPH AND INPUT PARAMETERS
+
+   parameters: whole graph
+
+   adjacency list
+A         -> B(2)
+B         -> A(2), C(3)
+C         -> B(3)
+D         -> E(1)
+E         -> D(1)
+
+   edge list
+  0  A          -- B          w=   2  cap=   0
+  1  B          -- C          w=   3  cap=   0
+  2  D          -- E          w=   1  cap=   0
+
+2. INTERMEDIATE ALGORITHM STATES (12 in total)
+
+   step   0  Sweep every district. Each unassigned one starts a new component, and a BFS from it collects everything reachable.
+   step   1  A has no component yet, so it opens component 0.
+            Queue: A
+   step   2  B joins component 0 through A.
+            Queue: B
+   step   3  A is settled in component 0.
+            Queue: B
+   step   4  C joins component 0 through B.
+            Queue: C
+   step   5  B is settled in component 0.
+            Queue: C
+   step   6  C is settled in component 0.
+   step   7  D has no component yet, so it opens component 1.
+            Queue: D
+   step   8  E joins component 1 through D.
+            Queue: E
+   step   9  D is settled in component 1.
+            Queue: E
+   step  10  E is settled in component 1.
+   step  11  The city falls into 2 connected components.
+
+3. FINAL ALGORITHM OUTPUT
+
+   The city falls into 2 connected components.
+   success flag: true
+
+4. CORRECTNESS VERIFICATION (independent of the algorithm above)
+
+   PASS  component count 2 matches the independent count 2
+   PASS  two districts carry the same component id exactly when one can reach the other
+
+   verdict: VERIFIED
+
+=========================================================================
+ Undirected cycle detection
+=========================================================================
+
+1. INITIAL GRAPH AND INPUT PARAMETERS
+
+   parameters: whole graph
+
+   adjacency list
+C0        -> C1(1), C3(1)
+C1        -> C0(1), C2(1)
+C2        -> C1(1), C3(1)
+C3        -> C2(1), C0(1)
+
+   edge list
+  0  C0         -- C1         w=   1  cap=   0
+  1  C1         -- C2         w=   1  cap=   0
+  2  C2         -- C3         w=   1  cap=   0
+  3  C3         -- C0         w=   1  cap=   0
+
+2. INTERMEDIATE ALGORITHM STATES (5 in total)
+
+   step   0  Run DFS over the whole city. A street that reaches an already-visited district and is not the street we arrived on closes a cycle.
+   step   1  Tree edge C0 - C1.
+            Stack: C0, C1
+   step   2  Tree edge C1 - C2.
+            Stack: C0, C1, C2
+   step   3  Tree edge C2 - C3.
+            Stack: C0, C1, C2, C3
+   step   4  Back edge C3 - C0 reaches a district already on this DFS path, so the city contains a cycle.
+            Stack: C0, C1, C2, C3
+
+3. FINAL ALGORITHM OUTPUT
+
+   The street network contains at least one cycle.
+   success flag: true
+
+4. CORRECTNESS VERIFICATION (independent of the algorithm above)
+
+   PASS  the algorithm emitted at least one state the interface can display
+   PASS  every state carries one entry per district and per street, a code the renderer knows, and a message explaining the step
+
+   verdict: VERIFIED
+
+=========================================================================
+ Dijkstra - single-source shortest paths
+=========================================================================
+
+1. INITIAL GRAPH AND INPUT PARAMETERS
+
+   parameters: source = S, target = T
+
+   adjacency list
+S         -> A(1), B(5)
+A         -> B(0), T(9)
+B         -> T(2)
+T         -> (none)
+Island    -> (none)
+
+   edge list
+  0  S          -> A          w=   1  cap=   0
+  1  S          -> B          w=   5  cap=   0
+  2  A          -> B          w=   0  cap=   0
+  3  A          -> T          w=   9  cap=   0
+  4  B          -> T          w=   2  cap=   0
+
+2. INTERMEDIATE ALGORITHM STATES (15 in total)
+
+   step   0  Start at S with distance 0; every other district starts at infinity.
+            Heap: S
+            table: S=0, A=inf, B=inf, T=inf, Island=inf
+   step   1  Settle S at distance 0. It is the smallest tentative distance left, and with no negative streets nothing can improve it later.
+            table: S=0, A=inf, B=inf, T=inf, Island=inf
+   step   2  Relax S -> A: inf becomes 1.
+            Heap: A
+            table: S=0, A=1, B=inf, T=inf, Island=inf
+   step   3  Relax S -> B: inf becomes 5.
+            Heap: A, B
+            table: S=0, A=1, B=5, T=inf, Island=inf
+   step   4  S is settled for good.
+            Heap: A, B
+            table: S=0, A=1, B=5, T=inf, Island=inf
+   step   5  Settle A at distance 1. It is the smallest tentative distance left, and with no negative streets nothing can improve it later.
+            Heap: B
+            table: S=0, A=1, B=5, T=inf, Island=inf
+   step   6  Relax A -> B: 5 becomes 1.
+            Heap: B, B
+            table: S=0, A=1, B=1, T=inf, Island=inf
+   step   7  Relax A -> T: inf becomes 10.
+            Heap: B, B, T
+            table: S=0, A=1, B=1, T=10, Island=inf
+   step   8  A is settled for good.
+            Heap: B, B, T
+            table: S=0, A=1, B=1, T=10, Island=inf
+   step   9  Settle B at distance 1. It is the smallest tentative distance left, and with no negative streets nothing can improve it later.
+            Heap: B, T
+            table: S=0, A=1, B=1, T=10, Island=inf
+   step  10  Relax B -> T: 10 becomes 3.
+            Heap: T, T, B
+            table: S=0, A=1, B=1, T=3, Island=inf
+   step  11  B is settled for good.
+            Heap: T, T, B
+            table: S=0, A=1, B=1, T=3, Island=inf
+   step  12  Settle T at distance 3. It is the smallest tentative distance left, and with no negative streets nothing can improve it later.
+            Heap: B, T
+            table: S=0, A=1, B=1, T=3, Island=inf
+   step  13  T is settled for good.
+            Heap: B, T
+            table: S=0, A=1, B=1, T=3, Island=inf
+   step  14  Cheapest escape S -> T costs 3.
+            table: S=0, A=1, B=1, T=3, Island=inf
+
+3. FINAL ALGORITHM OUTPUT
+
+   Cheapest escape S -> T costs 3.
+   success flag: true
+
+4. CORRECTNESS VERIFICATION (independent of the algorithm above)
+
+   PASS  distance to the source S is 0
+   PASS  no street can still reduce any distance, so the distances are optimal
+   PASS  every district given a finite distance is genuinely reachable from the source
+   PASS  the reported route is a real sequence of streets from S to T, respecting one-way directions
+   PASS  the route's total travel cost 3 equals the reported distance 3
+
+   verdict: VERIFIED
+
+=========================================================================
+ Bellman-Ford - shortest paths with negative tolls
+=========================================================================
+
+1. INITIAL GRAPH AND INPUT PARAMETERS
+
+   parameters: source = S, target = T
+
+   adjacency list
+S         -> A(4), B(5)
+A         -> T(3)
+B         -> A(-3)
+T         -> (none)
+
+   edge list
+  0  S          -> A          w=   4  cap=   0
+  1  S          -> B          w=   5  cap=   0
+  2  B          -> A          w=  -3  cap=   0
+  3  A          -> T          w=   3  cap=   0
+
+2. INTERMEDIATE ALGORITHM STATES (9 in total)
+
+   step   0  Start at S. Bellman-Ford relaxes every street 3 times, because a shortest route can use at most 3 streets. Negative tolls are allowed here.
+            table: S=0, A=inf, B=inf, T=inf
+   step   1  Pass 1 of 3: relax every street once.
+            table: S=0, A=inf, B=inf, T=inf
+   step   2  Relax S -> A over toll 4: inf becomes 4.
+            table: S=0, A=4, B=inf, T=inf
+   step   3  Relax S -> B over toll 5: inf becomes 5.
+            table: S=0, A=4, B=5, T=inf
+   step   4  Relax B -> A over toll -3: 4 becomes 2.
+            table: S=0, A=2, B=5, T=inf
+   step   5  Relax A -> T over toll 3: inf becomes 5.
+            table: S=0, A=2, B=5, T=5
+   step   6  Pass 2 of 3: relax every street once.
+            table: S=0, A=2, B=5, T=5
+   step   7  Pass 2 changed nothing, so the distances have converged and the remaining passes cannot change them either.
+            table: S=0, A=2, B=5, T=5
+   step   8  Cheapest route S -> T costs 5, with no negative loop reachable from the source.
+            table: S=0, A=2, B=5, T=5
+
+3. FINAL ALGORITHM OUTPUT
+
+   Cheapest route S -> T costs 5, with no negative loop reachable from the source.
+   success flag: true
+
+4. CORRECTNESS VERIFICATION (independent of the algorithm above)
+
+   PASS  distance to the source S is 0
+   PASS  no street can still reduce any distance, so the distances are optimal
+   PASS  every district given a finite distance is genuinely reachable from the source
+   PASS  the reported route is a real sequence of streets from S to T, respecting one-way directions
+   PASS  the route's total travel cost 5 equals the reported distance 5
+
+   verdict: VERIFIED
+
+=========================================================================
+ Bellman-Ford - reachable negative cycle
+=========================================================================
+
+1. INITIAL GRAPH AND INPUT PARAMETERS
+
+   parameters: source = S, target = C
+
+   adjacency list
+S         -> A(1)
+A         -> B(2)
+B         -> C(-2)
+C         -> A(-3)
+
+   edge list
+  0  S          -> A          w=   1  cap=   0
+  1  A          -> B          w=   2  cap=   0
+  2  B          -> C          w=  -2  cap=   0
+  3  C          -> A          w=  -3  cap=   0
+
+2. INTERMEDIATE ALGORITHM STATES (15 in total)
+
+   step   0  Start at S. Bellman-Ford relaxes every street 3 times, because a shortest route can use at most 3 streets. Negative tolls are allowed here.
+            table: S=0, A=inf, B=inf, C=inf
+   step   1  Pass 1 of 3: relax every street once.
+            table: S=0, A=inf, B=inf, C=inf
+   step   2  Relax S -> A over toll 1: inf becomes 1.
+            table: S=0, A=1, B=inf, C=inf
+   step   3  Relax A -> B over toll 2: inf becomes 3.
+            table: S=0, A=1, B=3, C=inf
+   step   4  Relax B -> C over toll -2: inf becomes 1.
+            table: S=0, A=1, B=3, C=1
+   step   5  Relax C -> A over toll -3: 1 becomes -2.
+            table: S=0, A=-2, B=3, C=1
+   step   6  Pass 2 of 3: relax every street once.
+            table: S=0, A=-2, B=3, C=1
+   step   7  Relax A -> B over toll 2: 3 becomes 0.
+            table: S=0, A=-2, B=0, C=1
+   step   8  Relax B -> C over toll -2: 1 becomes -2.
+            table: S=0, A=-2, B=0, C=-2
+   step   9  Relax C -> A over toll -3: -2 becomes -5.
+            table: S=0, A=-5, B=0, C=-2
+   step  10  Pass 3 of 3: relax every street once.
+            table: S=0, A=-5, B=0, C=-2
+   step  11  Relax A -> B over toll 2: 0 becomes -3.
+            table: S=0, A=-5, B=-3, C=-2
+   step  12  Relax B -> C over toll -2: -2 becomes -5.
+            table: S=0, A=-5, B=-3, C=-5
+   step  13  Relax C -> A over toll -3: -5 becomes -8.
+            table: S=0, A=-8, B=-3, C=-5
+   step  14  A negative-cost loop reachable from the source makes the cheapest route undefined: go round it again and the cost drops again.
+            table: S=0, A=-8, B=-3, C=-5
+
+3. FINAL ALGORITHM OUTPUT
+
+   A negative-cost loop reachable from the source makes the cheapest route undefined: go round it again and the cost drops again.
+   success flag: true
+
+4. CORRECTNESS VERIFICATION (independent of the algorithm above)
+
+   PASS  the algorithm emitted at least one state the interface can display
+   PASS  every state carries one entry per district and per street, a code the renderer knows, and a message explaining the step
+
+   verdict: VERIFIED
+
+=========================================================================
+ Kruskal with Union-Find - minimum spanning tree
+=========================================================================
+
+1. INITIAL GRAPH AND INPUT PARAMETERS
+
+   parameters: whole graph
+
+   adjacency list
+Vault     -> Market(4), Docks(1)
+Market    -> Vault(4), Docks(2), Bridge(5)
+Docks     -> Vault(1), Market(2), Bridge(8)
+Bridge    -> Market(5), Docks(8), Tower(3)
+Tower     -> Bridge(3), Airfield(6)
+Airfield  -> Tower(6)
+
+   edge list
+  0  Vault      -- Market     w=   4  cap=   0
+  1  Vault      -- Docks      w=   1  cap=   0
+  2  Market     -- Docks      w=   2  cap=   0
+  3  Market     -- Bridge     w=   5  cap=   0
+  4  Docks      -- Bridge     w=   8  cap=   0
+  5  Bridge     -- Tower      w=   3  cap=   0
+  6  Tower      -- Airfield   w=   6  cap=   0
+
+2. INTERMEDIATE ALGORITHM STATES (15 in total)
+
+   step   0  Sort every street into nondecreasing cost order, then walk the list once: Vault-Docks(1), Market-Docks(2), Bridge-Tower(3), Vault-Market(4), Market-Bridge(5), Tower-Airfield(6), Docks-Bridge(8)
+            Sorted edges: Market, Docks, Airfield, Vault, Bridge, -, Tower
+   step   1  Consider Vault - Docks at cost 1. Are its ends already in the same component?
+            Sorted edges: Market, Docks, Airfield, Vault, Bridge, -, Tower
+   step   2  Different components, so taking this street cannot close a cycle. Accept it; tunnel cost so far 1.
+            Sorted edges: Market, Docks, Airfield, Vault, Bridge, -, Tower
+   step   3  Consider Market - Docks at cost 2. Are its ends already in the same component?
+            Sorted edges: Market, Docks, Airfield, Vault, Bridge, -, Tower
+   step   4  Different components, so taking this street cannot close a cycle. Accept it; tunnel cost so far 3.
+            Sorted edges: Market, Docks, Airfield, Vault, Bridge, -, Tower
+   step   5  Consider Bridge - Tower at cost 3. Are its ends already in the same component?
+            Sorted edges: Market, Docks, Airfield, Vault, Bridge, -, Tower
+   step   6  Different components, so taking this street cannot close a cycle. Accept it; tunnel cost so far 6.
+            Sorted edges: Market, Docks, Airfield, Vault, Bridge, -, Tower
+   step   7  Consider Vault - Market at cost 4. Are its ends already in the same component?
+            Sorted edges: Market, Docks, Airfield, Vault, Bridge, -, Tower
+   step   8  Both ends are already joined, so this street would close a cycle. Reject it — and note it is rejected for being redundant, not for being expensive.
+            Sorted edges: Market, Docks, Airfield, Vault, Bridge, -, Tower
+   step   9  Consider Market - Bridge at cost 5. Are its ends already in the same component?
+            Sorted edges: Market, Docks, Airfield, Vault, Bridge, -, Tower
+   step  10  Different components, so taking this street cannot close a cycle. Accept it; tunnel cost so far 11.
+            Sorted edges: Market, Docks, Airfield, Vault, Bridge, -, Tower
+   step  11  Consider Tower - Airfield at cost 6. Are its ends already in the same component?
+            Sorted edges: Market, Docks, Airfield, Vault, Bridge, -, Tower
+   step  12  Different components, so taking this street cannot close a cycle. Accept it; tunnel cost so far 17.
+            Sorted edges: Market, Docks, Airfield, Vault, Bridge, -, Tower
+   step  13  That is 5 streets for 6 districts — the tree already spans the city, so the rest of the sorted list cannot help.
+            Sorted edges: Market, Docks, Airfield, Vault, Bridge, -, Tower
+   step  14  Minimum spanning tree: 5 streets, total cost 17.
+            Sorted edges: Market, Docks, Airfield, Vault, Bridge, -, Tower
+
+3. FINAL ALGORITHM OUTPUT
+
+   Minimum spanning tree: 5 streets, total cost 17.
+   success flag: true
+
+4. CORRECTNESS VERIFICATION (independent of the algorithm above)
+
+   PASS  a connected city of 6 districts gives a tree of 5 streets; got 5
+   PASS  the chosen streets contain no cycle
+   PASS  the chosen streets connect every district that was connected in the original city
+   PASS  the sum of the chosen streets 17 equals the reported total 17
+   PASS  Kruskal and Prim agree on the total: 17 and 17
+   PASS  the reported total matches an independent Kruskal run
+
+   verdict: VERIFIED
+
+=========================================================================
+ Prim - minimum spanning tree
+=========================================================================
+
+1. INITIAL GRAPH AND INPUT PARAMETERS
+
+   parameters: start = Vault
+
+   adjacency list
+Vault     -> Market(4), Docks(1)
+Market    -> Vault(4), Docks(2), Bridge(5)
+Docks     -> Vault(1), Market(2), Bridge(8)
+Bridge    -> Market(5), Docks(8), Tower(3)
+Tower     -> Bridge(3), Airfield(6)
+Airfield  -> Tower(6)
+
+   edge list
+  0  Vault      -- Market     w=   4  cap=   0
+  1  Vault      -- Docks      w=   1  cap=   0
+  2  Market     -- Docks      w=   2  cap=   0
+  3  Market     -- Bridge     w=   5  cap=   0
+  4  Docks      -- Bridge     w=   8  cap=   0
+  5  Bridge     -- Tower      w=   3  cap=   0
+  6  Tower      -- Airfield   w=   6  cap=   0
+
+2. INTERMEDIATE ALGORITHM STATES (15 in total)
+
+   step   0  Grow the network outward from Vault, always taking the cheapest street that crosses from inside the tree to a district still outside it.
+            Crossing edges: Vault
+            table: Vault=0, Market=inf, Docks=inf, Bridge=inf, Tower=inf, Airfield=inf
+   step   1  Start the tree at Vault.
+            table: Vault=0, Market=inf, Docks=inf, Bridge=inf, Tower=inf, Airfield=inf
+   step   2  Market can now be reached for 4, cheaper than before. Offer that street as a crossing candidate.
+            Crossing edges: Market
+            table: Vault=0, Market=4, Docks=inf, Bridge=inf, Tower=inf, Airfield=inf
+   step   3  Docks can now be reached for 1, cheaper than before. Offer that street as a crossing candidate.
+            Crossing edges: Docks, Market
+            table: Vault=0, Market=4, Docks=1, Bridge=inf, Tower=inf, Airfield=inf
+   step   4  Cheapest crossing street is Vault - Docks at cost 1. Take it; tree cost so far 1.
+            Crossing edges: Market
+            table: Vault=0, Market=4, Docks=1, Bridge=inf, Tower=inf, Airfield=inf
+   step   5  Market can now be reached for 2, cheaper than before. Offer that street as a crossing candidate.
+            Crossing edges: Market, Market
+            table: Vault=0, Market=2, Docks=1, Bridge=inf, Tower=inf, Airfield=inf
+   step   6  Bridge can now be reached for 8, cheaper than before. Offer that street as a crossing candidate.
+            Crossing edges: Market, Market, Bridge
+            table: Vault=0, Market=2, Docks=1, Bridge=8, Tower=inf, Airfield=inf
+   step   7  Cheapest crossing street is Docks - Market at cost 2. Take it; tree cost so far 3.
+            Crossing edges: Market, Bridge
+            table: Vault=0, Market=2, Docks=1, Bridge=8, Tower=inf, Airfield=inf
+   step   8  Bridge can now be reached for 5, cheaper than before. Offer that street as a crossing candidate.
+            Crossing edges: Market, Bridge, Bridge
+            table: Vault=0, Market=2, Docks=1, Bridge=5, Tower=inf, Airfield=inf
+   step   9  Cheapest crossing street is Market - Bridge at cost 5. Take it; tree cost so far 8.
+            Crossing edges: Bridge
+            table: Vault=0, Market=2, Docks=1, Bridge=5, Tower=inf, Airfield=inf
+   step  10  Tower can now be reached for 3, cheaper than before. Offer that street as a crossing candidate.
+            Crossing edges: Tower, Bridge
+            table: Vault=0, Market=2, Docks=1, Bridge=5, Tower=3, Airfield=inf
+   step  11  Cheapest crossing street is Bridge - Tower at cost 3. Take it; tree cost so far 11.
+            Crossing edges: Bridge
+            table: Vault=0, Market=2, Docks=1, Bridge=5, Tower=3, Airfield=inf
+   step  12  Airfield can now be reached for 6, cheaper than before. Offer that street as a crossing candidate.
+            Crossing edges: Airfield, Bridge
+            table: Vault=0, Market=2, Docks=1, Bridge=5, Tower=3, Airfield=6
+   step  13  Cheapest crossing street is Tower - Airfield at cost 6. Take it; tree cost so far 17.
+            Crossing edges: Bridge
+            table: Vault=0, Market=2, Docks=1, Bridge=5, Tower=3, Airfield=6
+   step  14  Minimum spanning tree from Vault: 5 streets, total cost 17.
+            table: Vault=0, Market=2, Docks=1, Bridge=5, Tower=3, Airfield=6
+
+3. FINAL ALGORITHM OUTPUT
+
+   Minimum spanning tree from Vault: 5 streets, total cost 17.
+   success flag: true
+
+4. CORRECTNESS VERIFICATION (independent of the algorithm above)
+
+   PASS  a connected city of 6 districts gives a tree of 5 streets; got 5
+   PASS  the chosen streets contain no cycle
+   PASS  the chosen streets connect every district that was connected in the original city
+   PASS  the sum of the chosen streets 17 equals the reported total 17
+   PASS  Kruskal and Prim agree on the total: 17 and 17
+   PASS  the reported total matches an independent Kruskal run
+
+   verdict: VERIFIED
+
+=========================================================================
+ Kahn - topological sort
+=========================================================================
+
+1. INITIAL GRAPH AND INPUT PARAMETERS
+
+   parameters: whole DAG
+
+   adjacency list
+Case      -> Tools(0)
+Tools     -> Entry(0)
+Lookout   -> Entry(0)
+Entry     -> Crack(0)
+Crack     -> (none)
+
+   edge list
+  0  Case       -> Tools      w=   0  cap=   0
+  1  Tools      -> Entry      w=   0  cap=   0
+  2  Lookout    -> Entry      w=   0  cap=   0
+  3  Entry      -> Crack      w=   0  cap=   0
+
+2. INTERMEDIATE ALGORITHM STATES (11 in total)
+
+   step   0  Count what each job is waiting on. 2 job(s) are waiting on nothing, so they can start now.
+            Ready queue: Case, Lookout
+   step   1  Place Case at position 1. Nothing it depends on is still outstanding.
+            Ready queue: Lookout
+   step   2  Tools has nothing left waiting on it. Add it to the ready queue.
+            Ready queue: Lookout, Tools
+   step   3  Place Lookout at position 2. Nothing it depends on is still outstanding.
+            Ready queue: Tools
+   step   4  Entry is now waiting on 1 job(s).
+            Ready queue: Tools
+   step   5  Place Tools at position 3. Nothing it depends on is still outstanding.
+   step   6  Entry has nothing left waiting on it. Add it to the ready queue.
+            Ready queue: Entry
+   step   7  Place Entry at position 4. Nothing it depends on is still outstanding.
+   step   8  Crack has nothing left waiting on it. Add it to the ready queue.
+            Ready queue: Crack
+   step   9  Place Crack at position 5. Nothing it depends on is still outstanding.
+   step  10  Valid schedule: Case -> Lookout -> Tools -> Entry -> Crack
+
+3. FINAL ALGORITHM OUTPUT
+
+   Valid schedule: Case -> Lookout -> Tools -> Entry -> Crack
+   success flag: true
+
+4. CORRECTNESS VERIFICATION (independent of the algorithm above)
+
+   PASS  all 5 jobs appear in the order
+   PASS  each job appears exactly once
+   PASS  for every dependency (u, v), u is scheduled before v
+
+   verdict: VERIFIED
+
+=========================================================================
+ Bipartite BFS - two-colouring
+=========================================================================
+
+1. INITIAL GRAPH AND INPUT PARAMETERS
+
+   parameters: whole graph
+
+   adjacency list
+T0        -> T1(1), T2(1)
+T1        -> T0(1), T2(1)
+T2        -> T1(1), T0(1)
+
+   edge list
+  0  T0         -- T1         w=   1  cap=   0
+  1  T1         -- T2         w=   1  cap=   0
+  2  T2         -- T0         w=   1  cap=   0
+
+2. INTERMEDIATE ALGORITHM STATES (6 in total)
+
+   step   0  Split the crew in two. Colour a district, colour everyone one street away the other colour, and look for a street whose two ends end up the same colour.
+   step   1  T0 is uncoloured, so start a new group from it in colour A.
+            Queue: T0
+   step   2  T1 takes colour B, the opposite of T0.
+            Queue: T1
+   step   3  T2 takes colour B, the opposite of T0.
+            Queue: T1, T2
+   step   4  T0 is placed and all its streets check out.
+            Queue: T1, T2
+   step   5  Conflict: T1 and T2 are joined by a street but hold the same colour. They sit on a cycle of odd length, so no two-way split of the crew is possible.
+            Queue: T1, T2
+
+3. FINAL ALGORITHM OUTPUT
+
+   Not bipartite: an odd cycle makes a two-group split impossible.
+   success flag: true
+
+4. CORRECTNESS VERIFICATION (independent of the algorithm above)
+
+   PASS  the reported conflict is a closed walk of odd length (3 districts)
+
+   verdict: VERIFIED
+
+=========================================================================
+ Bridges and articulation points
+=========================================================================
+
+1. INITIAL GRAPH AND INPUT PARAMETERS
+
+   parameters: whole graph
+
+   adjacency list
+B0        -> B1(1), B2(1)
+B1        -> B0(1), B2(1)
+B2        -> B1(1), B0(1), B3(1)
+B3        -> B2(1), B4(1), B5(1)
+B4        -> B3(1), B5(1)
+B5        -> B4(1), B3(1)
+
+   edge list
+  0  B0         -- B1         w=   1  cap=   0
+  1  B1         -- B2         w=   1  cap=   0
+  2  B2         -- B0         w=   1  cap=   0
+  3  B2         -- B3         w=   1  cap=   0
+  4  B3         -- B4         w=   1  cap=   0
+  5  B4         -- B5         w=   1  cap=   0
+  6  B5         -- B3         w=   1  cap=   0
+
+2. INTERMEDIATE ALGORITHM STATES (19 in total)
+
+   step   0  One depth-first pass. Each district gets a discovery number, and a low-link: the earliest district its own subtree can still reach using one shortcut.
+   step   1  Enter B0 as a search root, discovery 0.
+            DFS stack: B0
+   step   2  Tree edge to B1, discovery 1.
+            DFS stack: B0, B1
+   step   3  Tree edge to B2, discovery 2.
+            DFS stack: B0, B1, B2
+   step   4  Shortcut from B2 back to B0. Low-link of B2 drops to 0, so this subtree has a way around its parent.
+            DFS stack: B0, B1, B2
+   step   5  Tree edge to B3, discovery 3.
+            DFS stack: B0, B1, B2, B3
+   step   6  Tree edge to B4, discovery 4.
+            DFS stack: B0, B1, B2, B3, B4
+   step   7  Tree edge to B5, discovery 5.
+            DFS stack: B0, B1, B2, B3, B4, B5
+   step   8  Shortcut from B5 back to B3. Low-link of B5 drops to 3, so this subtree has a way around its parent.
+            DFS stack: B0, B1, B2, B3, B4, B5
+   step   9  Leave B5 with low-link 3.
+            DFS stack: B0, B1, B2, B3, B4
+   step  10  low(B4) cannot reach above B3, so removing B3 cuts that subtree off. It is an articulation point.
+            DFS stack: B0, B1, B2, B3, B4
+   step  11  Leave B4 with low-link 3.
+            DFS stack: B0, B1, B2, B3
+   step  12  low(B3) = 3 is above disc(B2) = 2, so nothing in that subtree can get back past B2 any other way. This street is a bridge.
+            DFS stack: B0, B1, B2, B3
+   step  13  low(B3) cannot reach above B2, so removing B2 cuts that subtree off. It is an articulation point.
+            DFS stack: B0, B1, B2, B3
+   step  14  Leave B3 with low-link 3.
+            DFS stack: B0, B1, B2
+   step  15  Leave B2 with low-link 0.
+            DFS stack: B0, B1
+   step  16  Leave B1 with low-link 0.
+            DFS stack: B0
+   step  17  Leave B0 with low-link 0.
+   step  18  Weak points: 2 articulation point(s) and 1 bridge(s).
+
+3. FINAL ALGORITHM OUTPUT
+
+   Weak points: 2 articulation point(s) and 1 bridge(s).
+   success flag: true
+
+4. CORRECTNESS VERIFICATION (independent of the algorithm above)
+
+   PASS  removing each street and recounting components agrees with the 1 reported bridge(s), with none missed and none invented
+   PASS  removing each district and recounting components agrees with the 2 reported articulation point(s)
+
+   verdict: VERIFIED
+
+=========================================================================
+ Edmonds-Karp - maximum flow and minimum cut
+=========================================================================
+
+1. INITIAL GRAPH AND INPUT PARAMETERS
+
+   parameters: source = S, sink = T
+
+   adjacency list
+S         -> A(0), B(0)
+A         -> B(0), T(0)
+B         -> T(0)
+T         -> (none)
+
+   edge list
+  0  S          -> A          w=   0  cap=   3
+  1  S          -> B          w=   0  cap=   2
+  2  A          -> B          w=   0  cap=   2
+  3  A          -> T          w=   0  cap=   2
+  4  B          -> T          w=   0  cap=   3
+
+2. INTERMEDIATE ALGORITHM STATES (6 in total)
+
+   step   0  Push escape traffic from S to T. Every street starts empty; residual capacity is what is still free.
+   step   1  Augmenting path 1: S -> A -> T. Its tightest street allows 2, so push that much. Total flow is now 2.
+            BFS queue: S, T
+   step   2  Augmenting path 2: S -> B -> T. Its tightest street allows 2, so push that much. Total flow is now 4.
+            BFS queue: A, -
+   step   3  Augmenting path 3: S -> A -> B -> T. Its tightest street allows 1, so push that much. Total flow is now 5.
+            BFS queue: S, B, -
+   step   4  No route from the vault to the airfield has any capacity left. The flow is maximum.
+   step   5  Maximum escape capacity is 5 after 3 augmenting path(s). The minimum cut uses 2 street(s) with total capacity 5, which matches the flow.
+            BFS queue: S, A
+
+3. FINAL ALGORITHM OUTPUT
+
+   Maximum escape capacity is 5 after 3 augmenting path(s). The minimum cut uses 2 street(s) with total capacity 5, which matches the flow.
+   success flag: true
+
+4. CORRECTNESS VERIFICATION (independent of the algorithm above)
+
+   PASS  every street carries between zero and its capacity
+   PASS  what enters each district other than the vault and the airfield also leaves it
+   PASS  the traffic arriving at the airfield, 5, equals the reported flow 5
+   PASS  the traffic leaving the vault equals the reported flow
+   PASS  every street in the reported cut runs from the vault side to the airfield side and is full
+   PASS  the cut really does separate the vault from the airfield
+   PASS  minimum cut capacity 5 equals the maximum flow 5
+
+   verdict: VERIFIED

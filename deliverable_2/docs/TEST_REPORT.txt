@@ -1,0 +1,379 @@
+=========================================================
+  VAULT HEIST - ENGINE TEST REPORT
+  Every case prints its input, its expected output and
+  its actual output, then the Section 7.1 invariants as
+  re-checked by the validator.
+=========================================================
+
+[1] Hand-written containers behave as the algorithms assume
+    input     : direct exercise of DynArray, IntQueue, IntStack, MinHeap, UnionFind
+    expected  : DynArray grows past its initial block (size) = 40
+    actual    : DynArray grows past its initial block (size) = 40   [PASS]
+    expected  : DynArray element 39 survives regrowth = 1521
+    actual    : DynArray element 39 survives regrowth = 1521   [PASS]
+    expected  : copying a DynArray copies the elements, not the block = 0
+    actual    : copying a DynArray copies the elements, not the block = 0   [PASS]
+    expected  : IntQueue stays FIFO while the ring buffer wraps = 2345678
+    actual    : IntQueue stays FIFO while the ring buffer wraps = 2345678   [PASS]
+    expected  : IntStack is LIFO = 321
+    actual    : IntStack is LIFO = 321   [PASS]
+    expected  : MinHeap yields keys in nondecreasing order = 1159
+    actual    : MinHeap yields keys in nondecreasing order = 1159   [PASS]
+    expected  : UnionFind refuses to unite two elements already in one set = false
+    actual    : UnionFind refuses to unite two elements already in one set = false   [PASS]
+    expected  : UnionFind counts the remaining sets = 3
+    actual    : UnionFind counts the remaining sets = 3   [PASS]
+
+[2] BFS on a connected city
+    input     : 6 districts, 7 streets, source Vault
+    expected  : visit order = Vault,Market,Docks,Bridge,Tower,Airfield
+    actual    : visit order = Vault,Market,Docks,Bridge,Tower,Airfield   [PASS]
+    expected  : distances in streets crossed = Vault=0,Market=1,Docks=1,Bridge=2,Tower=3,Airfield=4
+    actual    : distances in streets crossed = Vault=0,Market=1,Docks=1,Bridge=2,Tower=3,Airfield=4   [PASS]
+    expected  : every district reached = true
+    actual    : every district reached = true   [PASS]
+    validator : PASS  every district appears in the traversal at most once
+    validator : PASS  every parent link names a real street joining those two districts
+    validator : PASS  the traversal reached exactly the 6 district(s) an independent sweep finds reachable from Vault
+    validator : PASS  the algorithm emitted at least one state the interface can display
+    validator : PASS  every state carries one entry per district and per street, a code the renderer knows, and a message explaining the step
+    note      : trace recorded 28 displayable states
+
+[3] DFS on the same connected city
+    input     : 6 districts, 7 streets, source Vault
+    expected  : visit order = Vault,Market,Docks,Bridge,Tower,Airfield
+    actual    : visit order = Vault,Market,Docks,Bridge,Tower,Airfield   [PASS]
+    expected  : every district reached = true
+    actual    : every district reached = true   [PASS]
+    validator : PASS  every district appears in the traversal at most once
+    validator : PASS  every parent link names a real street joining those two districts
+    validator : PASS  the traversal reached exactly the 6 district(s) an independent sweep finds reachable from Vault
+    validator : PASS  the algorithm emitted at least one state the interface can display
+    validator : PASS  every state carries one entry per district and per street, a code the renderer knows, and a message explaining the step
+
+[4] BFS on a disconnected city
+    input     : 5 districts in two pieces {A,B,C} and {D,E}, source A
+    expected  : visit order = A,B,C
+    actual    : visit order = A,B,C   [PASS]
+    expected  : the whole city is reachable = false
+    actual    : the whole city is reachable = false   [PASS]
+    expected  : distance to the unreachable D = inf
+    actual    : distance to the unreachable D = inf   [PASS]
+    validator : PASS  every district appears in the traversal at most once
+    validator : PASS  every parent link names a real street joining those two districts
+    validator : PASS  the traversal reached exactly the 3 district(s) an independent sweep finds reachable from A
+
+[5] DFS started inside the smaller piece
+    input     : same city, source D
+    expected  : visit order = D,E
+    actual    : visit order = D,E   [PASS]
+    validator : PASS  every district appears in the traversal at most once
+    validator : PASS  every parent link names a real street joining those two districts
+    validator : PASS  the traversal reached exactly the 2 district(s) an independent sweep finds reachable from D
+
+[6] BFS on a single district with no streets
+    input     : 1 district, 0 streets, source Vault
+    expected  : visit order = Vault
+    actual    : visit order = Vault   [PASS]
+    expected  : its own distance = 0
+    actual    : its own distance = 0   [PASS]
+    expected  : trivially connected = true
+    actual    : trivially connected = true   [PASS]
+    validator : PASS  every district appears in the traversal at most once
+    validator : PASS  every parent link names a real street joining those two districts
+    validator : PASS  the traversal reached exactly the 1 district(s) an independent sweep finds reachable from Vault
+    validator : PASS  the algorithm emitted at least one state the interface can display
+    validator : PASS  every state carries one entry per district and per street, a code the renderer knows, and a message explaining the step
+
+[7] Components of a city in two pieces
+    input     : 5 districts, 3 streets
+    expected  : number of components = 2
+    actual    : number of components = 2   [PASS]
+    expected  : component id per district = 0,0,0,1,1
+    actual    : component id per district = 0,0,0,1,1   [PASS]
+    validator : PASS  component count 2 matches the independent count 2
+    validator : PASS  two districts carry the same component id exactly when one can reach the other
+
+[8] Cycle detection on a tree
+    input     : path P0-P1-P2-P3, 4 districts, 3 streets
+    expected  : a cycle was found = false
+    actual    : a cycle was found = false   [PASS]
+    note      : a path is a tree: V-1 streets and no cycle
+
+[9] Cycle detection on a graph that has one
+    input     : four-cycle C0-C1-C2-C3-C0
+    expected  : a cycle was found = true
+    actual    : a cycle was found = true   [PASS]
+    expected  : the reported cycle = C0,C1,C2,C3
+    actual    : the reported cycle = C0,C1,C2,C3   [PASS]
+    validator : PASS  the algorithm emitted at least one state the interface can display
+    validator : PASS  every state carries one entry per district and per street, a code the renderer knows, and a message explaining the step
+
+[10] Cycle detection across several components
+    input     : two pieces, neither containing a cycle
+    expected  : a cycle was found = false
+    actual    : a cycle was found = false   [PASS]
+    note      : the sweep must restart in every component, not stop after the first
+
+[11] Dijkstra with two candidate routes and a zero-cost street
+    input     : 5 districts, 5 one-way streets, source S, target T
+    expected  : distances = S=0,A=1,B=1,T=3,Island=inf
+    actual    : distances = S=0,A=1,B=1,T=3,Island=inf   [PASS]
+    expected  : cheapest cost to T = 3
+    actual    : cheapest cost to T = 3   [PASS]
+    expected  : route = S-A,A-B,B-T
+    actual    : route = S-A,A-B,B-T   [PASS]
+    note      : the direct S->B street costs 5; going S->A->B costs 1 + 0, so the zero-cost street has to be handled, not skipped
+    validator : PASS  distance to the source S is 0
+    validator : PASS  no street can still reduce any distance, so the distances are optimal
+    validator : PASS  every district given a finite distance is genuinely reachable from the source
+    validator : PASS  the reported route is a real sequence of streets from S to T, respecting one-way directions
+    validator : PASS  the route's total travel cost 3 equals the reported distance 3
+    validator : PASS  the algorithm emitted at least one state the interface can display
+    validator : PASS  every state carries one entry per district and per street, a code the renderer knows, and a message explaining the step
+
+[12] Dijkstra to a district nothing can reach
+    input     : same network, target Island
+    expected  : reported distance = inf
+    actual    : reported distance = inf   [PASS]
+    expected  : route length = 0
+    actual    : route length = 0   [PASS]
+    validator : PASS  distance to the source S is 0
+    validator : PASS  no street can still reduce any distance, so the distances are optimal
+    validator : PASS  every district given a finite distance is genuinely reachable from the source
+
+[13] Dijkstra must refuse a network with a negative toll
+    input     : 4 districts, one street of weight -3
+    expected  : the algorithm claimed success = false
+    actual    : the algorithm claimed success = false   [PASS]
+    note      : This network has a negative travel cost. Dijkstra must not be used on it; use Bellman-Ford instead.
+    note      : refusing is the correct behaviour: Dijkstra settles a district permanently, which a negative street can later invalidate
+    validator : PASS  the algorithm emitted at least one state the interface can display
+    validator : PASS  every state carries one entry per district and per street, a code the renderer knows, and a message explaining the step
+
+[14] Bellman-Ford with a negative toll but no negative loop
+    input     : 4 districts, streets S->A 4, S->B 5, B->A -3, A->T 3, source S
+    expected  : a negative loop was reported = false
+    actual    : a negative loop was reported = false   [PASS]
+    expected  : distances = S=0,A=2,B=5,T=5
+    actual    : distances = S=0,A=2,B=5,T=5   [PASS]
+    expected  : cheapest cost to T = 5
+    actual    : cheapest cost to T = 5   [PASS]
+    expected  : route = S-B,B-A,A-T
+    actual    : route = S-B,B-A,A-T   [PASS]
+    note      : the rebate makes S->B->A cheaper than the direct S->A, which is exactly the case Dijkstra would get wrong
+    validator : PASS  distance to the source S is 0
+    validator : PASS  no street can still reduce any distance, so the distances are optimal
+    validator : PASS  every district given a finite distance is genuinely reachable from the source
+    validator : PASS  the reported route is a real sequence of streets from S to T, respecting one-way directions
+    validator : PASS  the route's total travel cost 5 equals the reported distance 5
+    validator : PASS  the algorithm emitted at least one state the interface can display
+    validator : PASS  every state carries one entry per district and per street, a code the renderer knows, and a message explaining the step
+
+[15] Bellman-Ford on a negative loop the source can reach
+    input     : 4 districts, loop A->B->C->A of total cost -3, source S
+    expected  : a negative loop was reported = true
+    actual    : a negative loop was reported = true   [PASS]
+    expected  : districts named in the loop = 3
+    actual    : districts named in the loop = 3   [PASS]
+    note      : reported loop: B,C,A
+
+[16] Bellman-Ford must ignore a negative loop the source cannot reach
+    input     : 5 districts, loop B->C->D->B of cost -4 with no way in from S
+    expected  : a negative loop was reported = false
+    actual    : a negative loop was reported = false   [PASS]
+    expected  : distance to A = 2
+    actual    : distance to A = 2   [PASS]
+    expected  : distance to B = inf
+    actual    : distance to B = inf   [PASS]
+    note      : Section 5.1: only a cycle reachable from the chosen source is detected
+    validator : PASS  distance to the source S is 0
+    validator : PASS  no street can still reduce any distance, so the distances are optimal
+    validator : PASS  every district given a finite distance is genuinely reachable from the source
+    validator : PASS  the reported route is a real sequence of streets from S to A, respecting one-way directions
+    validator : PASS  the route's total travel cost 2 equals the reported distance 2
+
+[17] Kruskal and Prim on a connected city
+    input     : 6 districts, 7 streets
+    expected  : Kruskal total weight = 17
+    actual    : Kruskal total weight = 17   [PASS]
+    expected  : Prim total weight = 17
+    actual    : Prim total weight = 17   [PASS]
+    expected  : Kruskal street count = 5
+    actual    : Kruskal street count = 5   [PASS]
+    expected  : Prim street count = 5
+    actual    : Prim street count = 5   [PASS]
+    expected  : Kruskal chose = Vault-Docks,Market-Docks,Bridge-Tower,Market-Bridge,Tower-Airfield
+    actual    : Kruskal chose = Vault-Docks,Market-Docks,Bridge-Tower,Market-Bridge,Tower-Airfield   [PASS]
+    validator : PASS  a connected city of 6 districts gives a tree of 5 streets; got 5
+    validator : PASS  the chosen streets contain no cycle
+    validator : PASS  the chosen streets connect every district that was connected in the original city
+    validator : PASS  the sum of the chosen streets 17 equals the reported total 17
+    validator : PASS  Kruskal and Prim agree on the total: 17 and 17
+    validator : PASS  the reported total matches an independent Kruskal run
+    validator : PASS  a connected city of 6 districts gives a tree of 5 streets; got 5
+    validator : PASS  the chosen streets contain no cycle
+    validator : PASS  the chosen streets connect every district that was connected in the original city
+    validator : PASS  the sum of the chosen streets 17 equals the reported total 17
+    validator : PASS  Kruskal and Prim agree on the total: 17 and 17
+    validator : PASS  the reported total matches an independent Kruskal run
+    validator : PASS  the algorithm emitted at least one state the interface can display
+    validator : PASS  every state carries one entry per district and per street, a code the renderer knows, and a message explaining the step
+
+[18] Kruskal where every street costs the same
+    input     : 4 districts, 5 streets all of weight 7
+    expected  : street count is V-1 = 3
+    actual    : street count is V-1 = 3   [PASS]
+    expected  : total weight = 21
+    actual    : total weight = 21   [PASS]
+    note      : any spanning tree is minimum here, so the check is that the result is still a valid tree of the right size and weight
+    validator : PASS  a connected city of 4 districts gives a tree of 3 streets; got 3
+    validator : PASS  the chosen streets contain no cycle
+    validator : PASS  the chosen streets connect every district that was connected in the original city
+    validator : PASS  the sum of the chosen streets 21 equals the reported total 21
+    validator : PASS  Kruskal and Prim agree on the total: 21 and 21
+    validator : PASS  the reported total matches an independent Kruskal run
+
+[19] Kruskal and Prim on a disconnected city
+    input     : 5 districts in two pieces
+    expected  : Kruskal reports a spanning tree = false
+    actual    : Kruskal reports a spanning tree = false   [PASS]
+    expected  : forest street count is V - components = 3
+    actual    : forest street count is V - components = 3   [PASS]
+    expected  : forest total weight = 6
+    actual    : forest total weight = 6   [PASS]
+    expected  : Prim reports a spanning tree = false
+    actual    : Prim reports a spanning tree = false   [PASS]
+    expected  : Prim covered only its own piece = 2
+    actual    : Prim covered only its own piece = 2   [PASS]
+    note      : The city is not connected, so no spanning tree exists. The result is a minimum spanning forest of 2 trees, total cost 6.
+    note      : No spanning tree exists: Prim reached only 3 of 5 districts, so the city is disconnected. The tree shown spans the component containing A, at cost 5.
+    validator : PASS  a disconnected city gives a spanning forest of 3 streets; got 3
+    validator : PASS  the chosen streets contain no cycle
+    validator : PASS  the chosen streets connect every district that was connected in the original city
+    validator : PASS  the sum of the chosen streets 6 equals the reported total 6
+
+[20] Kahn on a plan with more than one valid order
+    input     : 5 jobs: Case->Tools->Entry->Crack, Lookout->Entry
+    expected  : a dependency loop was reported = false
+    actual    : a dependency loop was reported = false   [PASS]
+    expected  : the order produced = Case,Lookout,Tools,Entry,Crack
+    actual    : the order produced = Case,Lookout,Tools,Entry,Crack   [PASS]
+    note      : several orders are valid; the ready queue is seeded in id order so this run is reproducible, and the validator checks validity rather than insisting on one answer
+    validator : PASS  all 5 jobs appear in the order
+    validator : PASS  each job appears exactly once
+    validator : PASS  for every dependency (u, v), u is scheduled before v
+    validator : PASS  the algorithm emitted at least one state the interface can display
+    validator : PASS  every state carries one entry per district and per street, a code the renderer knows, and a message explaining the step
+
+[21] Kahn on a plan with a dependency loop
+    input     : 3 jobs, J0->J1->J2->J0
+    expected  : a dependency loop was reported = true
+    actual    : a dependency loop was reported = true   [PASS]
+    expected  : jobs placed before giving up = 0
+    actual    : jobs placed before giving up = 0   [PASS]
+    note      : nothing starts with an empty wait list, so the ready queue is empty from the outset — the cycle test is the algorithm's own output
+    validator : PASS  a graph reported as cyclic really did fail to place every job
+
+[22] Kahn must refuse an undirected graph
+    input     : 6 districts joined by two-way streets
+    expected  : the algorithm claimed success = false
+    actual    : the algorithm claimed success = false   [PASS]
+    note      : A topological order is defined for a directed graph. This network contains a two-way street, so the question does not apply to it.
+
+[23] Bipartite check on an even cycle
+    input     : four-cycle C0-C1-C2-C3-C0
+    expected  : the crew splits in two = true
+    actual    : the crew splits in two = true   [PASS]
+    expected  : colours = 0,1,0,1
+    actual    : colours = 0,1,0,1   [PASS]
+    validator : PASS  every district received colour A or colour B
+    validator : PASS  no street joins two districts of the same colour
+    validator : PASS  the algorithm emitted at least one state the interface can display
+    validator : PASS  every state carries one entry per district and per street, a code the renderer knows, and a message explaining the step
+
+[24] Bipartite check on a tree
+    input     : path P0-P1-P2-P3
+    expected  : the crew splits in two = true
+    actual    : the crew splits in two = true   [PASS]
+    note      : every tree is bipartite: colour by depth parity
+    validator : PASS  every district received colour A or colour B
+    validator : PASS  no street joins two districts of the same colour
+
+[25] Bipartite check on an odd cycle
+    input     : triangle T0-T1-T2-T0
+    expected  : the crew splits in two = false
+    actual    : the crew splits in two = false   [PASS]
+    expected  : the odd cycle reported as the conflict = T1,T0,T2
+    actual    : the odd cycle reported as the conflict = T1,T0,T2   [PASS]
+    validator : PASS  the reported conflict is a closed walk of odd length (3 districts)
+
+[26] Weak points of a path
+    input     : P0-P1-P2-P3, 4 districts, 3 streets
+    expected  : bridges, in the order the search reports them = P2-P3,P1-P2,P0-P1
+    actual    : bridges, in the order the search reports them = P2-P3,P1-P2,P0-P1   [PASS]
+    expected  : articulation points = P1,P2
+    actual    : articulation points = P1,P2   [PASS]
+    note      : they come out deepest-first because a bridge is confirmed when the child subtree is finished and its frame is popped
+    note      : every street on a path is the only link across itself, and every internal district is the only way between the two halves
+    validator : PASS  removing each street and recounting components agrees with the 3 reported bridge(s), with none missed and none invented
+    validator : PASS  removing each district and recounting components agrees with the 2 reported articulation point(s)
+    validator : PASS  the algorithm emitted at least one state the interface can display
+    validator : PASS  every state carries one entry per district and per street, a code the renderer knows, and a message explaining the step
+
+[27] Weak points of a simple cycle
+    input     : four-cycle, 4 districts, 4 streets
+    expected  : bridges = (empty)
+    actual    : bridges = (empty)   [PASS]
+    expected  : articulation points = (empty)
+    actual    : articulation points = (empty)   [PASS]
+    note      : a cycle has a second way round everywhere, so nothing is critical
+    validator : PASS  removing each street and recounting components agrees with the 0 reported bridge(s), with none missed and none invented
+    validator : PASS  removing each district and recounting components agrees with the 0 reported articulation point(s)
+
+[28] Weak points of two triangles joined by one street
+    input     : 6 districts, 7 streets, the joining street B2-B3
+    expected  : bridges = B2-B3
+    actual    : bridges = B2-B3   [PASS]
+    expected  : articulation points = B2,B3
+    actual    : articulation points = B2,B3   [PASS]
+    validator : PASS  removing each street and recounting components agrees with the 1 reported bridge(s), with none missed and none invented
+    validator : PASS  removing each district and recounting components agrees with the 2 reported articulation point(s)
+
+[29] Edmonds-Karp on a network with several augmenting paths
+    input     : 4 districts; capacities S->A 3, S->B 2, A->B 2, A->T 2, B->T 3
+    expected  : maximum flow = 5
+    actual    : maximum flow = 5   [PASS]
+    expected  : minimum cut streets = S-A,S-B
+    actual    : minimum cut streets = S-A,S-B   [PASS]
+    note      : the third augmenting path has to use A->B, so a method that only ever took direct routes would stop at 4
+    note      : Maximum escape capacity is 5 after 3 augmenting path(s). The minimum cut uses 2 street(s) with total capacity 5, which matches the flow.
+    validator : PASS  every street carries between zero and its capacity
+    validator : PASS  what enters each district other than the vault and the airfield also leaves it
+    validator : PASS  the traffic arriving at the airfield, 5, equals the reported flow 5
+    validator : PASS  the traffic leaving the vault equals the reported flow
+    validator : PASS  every street in the reported cut runs from the vault side to the airfield side and is full
+    validator : PASS  the cut really does separate the vault from the airfield
+    validator : PASS  minimum cut capacity 5 equals the maximum flow 5
+    validator : PASS  the algorithm emitted at least one state the interface can display
+    validator : PASS  every state carries one entry per district and per street, a code the renderer knows, and a message explaining the step
+
+[30] Edmonds-Karp with no route at all
+    input     : 2 districts, no streets between them
+    expected  : maximum flow = 0
+    actual    : maximum flow = 0   [PASS]
+    expected  : minimum cut streets = (empty)
+    actual    : minimum cut streets = (empty)   [PASS]
+    validator : PASS  every street carries between zero and its capacity
+    validator : PASS  what enters each district other than the vault and the airfield also leaves it
+    validator : PASS  the traffic arriving at the airfield, 0, equals the reported flow 0
+    validator : PASS  the traffic leaving the vault equals the reported flow
+    validator : PASS  every street in the reported cut runs from the vault side to the airfield side and is full
+    validator : PASS  the cut really does separate the vault from the airfield
+    validator : PASS  minimum cut capacity 0 equals the maximum flow 0
+
+=========================================================
+  cases   : 30, failed 0
+  checks  : 183, failed 0
+  result  : ALL TESTS PASSED
+=========================================================
