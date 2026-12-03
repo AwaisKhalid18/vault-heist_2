@@ -39,6 +39,13 @@ deliverable_2/
   docs/              work division, test report, complexity notes
 ```
 
+## The engine
+
+All ten algorithms, the hand-written containers, the graph model and the independent
+validator are documented in [`docs/ENGINE.md`](docs/ENGINE.md), together with the
+complexity table and the reasoning behind the three choices most likely to be asked about.
+The test checklist is in [`docs/TESTING.md`](docs/TESTING.md).
+
 ## Constraints
 
 C++ only. No STL: every container used by the engine is hand-written in
