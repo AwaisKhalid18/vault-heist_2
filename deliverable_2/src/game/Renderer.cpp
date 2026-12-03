@@ -1,6 +1,7 @@
 #include "game/Renderer.h"
 #include "core/TextUtil.h"
 #include <cmath>
+#include <cstdio>
 
 namespace vh {
 
@@ -29,6 +30,12 @@ bool Renderer::loadFont() {
     candidates[5] = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf";
 
     for (int i = 0; i < 6; i = i + 1) {
+        // Check the file is there before asking SFML for it: a failed open writes to
+        // stderr, and six probes would print five complaints on a perfectly normal start.
+        std::FILE* probe = std::fopen(candidates[i], "rb");
+        if (probe == 0) { continue; }
+        std::fclose(probe);
+
         if (typeface.openFromFile(candidates[i])) {
             fontReady = true;
             return true;
