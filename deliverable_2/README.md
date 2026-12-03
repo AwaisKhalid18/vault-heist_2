@@ -136,3 +136,9 @@ executing rather than displaying a stored answer.
   a class, which is a class-scoped constant rather than a global.
 - SFML types appear only in the game layer. No engine file includes an SFML header, and the
   `tests` target proves it by linking the engine with no SFML present at all.
+
+One thing worth stating plainly rather than leaving to be discovered: SFML 3's event loop
+has the signature `std::optional<sf::Event> pollEvent()`, so `std::optional` appears once,
+in `Game::run`. It is not a container and not avoidable without abandoning SFML 3's event
+API; every container in the project is still hand-written. The whole engine, where the data
+structures actually live, compiles and is tested without SFML or `<optional>` present.
