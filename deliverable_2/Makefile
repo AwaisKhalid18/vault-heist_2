@@ -36,11 +36,11 @@ CORE_SRC := $(wildcard src/core/*.cpp)
 GAME_SRC := $(wildcard src/game/*.cpp) src/main.cpp
 TEST_SRC := $(wildcard tests/*.cpp)
 
-.PHONY: all tests game run-tests evidence clean
+.PHONY: all tests game mission-tests run-tests run-mission-tests evidence clean
 
 all: tests game
 
-tests: $(BUILD)/engine_tests.exe
+tests: $(BUILD)/engine_tests.exe $(BUILD)/mission_tests.exe
 
 game: $(BUILD)/vaultheist.exe
 
@@ -48,16 +48,31 @@ $(BUILD)/engine_tests.exe: $(CORE_SRC) $(TEST_SRC)
 	@mkdir -p $(BUILD)
 	$(CXX) $(CXXFLAGS) -Itests -o $@ $(CORE_SRC) $(TEST_SRC)
 
+# The mission rules, played without a window. MissionSession has no SFML reference, so this
+# links the engine, the level data, the scoring and the rules - and nothing else.
+MISSION_SRC := src/game/LevelManager.cpp src/game/ScoreManager.cpp src/game/MissionSession.cpp
+
+mission-tests: $(BUILD)/mission_tests.exe
+
+$(BUILD)/mission_tests.exe: $(CORE_SRC) $(MISSION_SRC) tests/game/MissionTests.cpp
+	@mkdir -p $(BUILD)
+	$(CXX) $(CXXFLAGS) -Itests -o $@ $(CORE_SRC) $(MISSION_SRC) tests/game/MissionTests.cpp
+
 $(BUILD)/vaultheist.exe: $(CORE_SRC) $(GAME_SRC)
 	@mkdir -p $(BUILD)
 	$(CXX) $(GAME_CXXFLAGS) -o $@ $(CORE_SRC) $(GAME_SRC) $(GAME_LDFLAGS)
 
 run-tests: tests
 	./$(BUILD)/engine_tests.exe
+	./$(BUILD)/mission_tests.exe
+
+run-mission-tests: $(BUILD)/mission_tests.exe
+	./$(BUILD)/mission_tests.exe
 
 evidence: tests
 	./$(BUILD)/engine_tests.exe > docs/TEST_REPORT.txt
 	./$(BUILD)/engine_tests.exe --evidence > docs/EXECUTION_EVIDENCE.txt
+	./$(BUILD)/mission_tests.exe > docs/MISSION_REPORT.txt
 
 clean:
 	rm -rf $(BUILD)
