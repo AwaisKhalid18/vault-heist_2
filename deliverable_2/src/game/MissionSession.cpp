@@ -143,10 +143,19 @@ void MissionSession::clickVertex(int vertex) {
         marks.vertexOrder[vertex] = position;
 
         // Section 2.2: on a route mission, crossing a street costs heat equal to its travel
-        // cost. The street used is the one the reference run arrived by.
+        // cost, and the budget is ceil(1.5 x the best route cost) + 2.
+        //
+        // Only streets on the escape route itself are charged. Charging every tree edge the
+        // search settles would measure a whole single-source run against a budget sized for
+        // one route - two different quantities, which is the comparison Section 2.3 warns
+        // against, and it made this mission unwinnable: a flawless run cost 24 against a
+        // capacity of 20. The route is the thing the thief drives, so the route is what
+        // raises the heat.
         if (level.routeLevel) {
             int arrivedBy = level.reference.parentEdge.at(vertex);
-            if (arrivedBy >= 0) { tally.addTravelHeat(graph.edge(arrivedBy).weight); }
+            if (arrivedBy >= 0 && level.reference.selectedEdges.contains(arrivedBy)) {
+                tally.addTravelHeat(graph.edge(arrivedBy).weight);
+            }
         }
 
         std::string detail = graph.labelOf(vertex) + " is next.";
