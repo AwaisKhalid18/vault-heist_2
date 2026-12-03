@@ -23,6 +23,12 @@ cd deliverable_2
 # the engine on its own — no SFML needed at all
 mingw32-make run-tests
 
+# the ten missions, played start to finish — also no SFML needed
+mingw32-make run-mission-tests
+
+# or both at once
+mingw32-make run-all-tests
+
 # the playable campaign
 mingw32-make game
 ./build/vaultheist.exe
@@ -36,6 +42,12 @@ mingw32-make game SFML_DIR=/your/sfml
 
 The game links statically, so `build/vaultheist.exe` is one self-contained file with no
 DLLs to chase.
+
+To look at the interface without playing it, every screen can be rendered straight to disk:
+
+```sh
+./build/vaultheist.exe --shots docs/screens
+```
 
 ### Controls
 
@@ -73,14 +85,16 @@ DLLs to chase.
 
 ```
 deliverable_2/
-  include/core/      engine headers — no GUI reference anywhere        (Awais)
-    ds/              hand-written STL-free containers
-  include/game/      game-layer headers                                 (Ali)
-  src/core/          engine implementation                              (Awais)
-  src/game/          renderer, panel, scoring, levels, screens          (Ali)
-  src/main.cpp       entry point                                        (Ali)
-  tests/             engine test suite                                  (Awais)
-  docs/              work division, engine notes, game notes, test report
+  include/core/      engine headers — no GUI reference anywhere          (Awais)
+    ds/              hand-written STL-free containers                    (Awais)
+  src/core/          engine implementation                               (Awais)
+  tests/             engine test suite                                   (Awais)
+  include/game/      game-layer headers                                  (Ali)
+  src/game/          levels, mission rules, renderer, panel, screens     (Ali)
+  src/main.cpp       entry point, and the --shots screenshot mode        (Ali)
+  tests/game/        headless playthrough of all ten missions            (Ali)
+  docs/              work division, engine notes, game notes, reports
+  docs/screens/      sixteen screens rendered from the game itself
   Makefile
 ```
 
@@ -94,8 +108,10 @@ deliverable_2/
 | [`docs/TESTING.md`](docs/TESTING.md) | the Section 7 test matrix and what the validator re-checks |
 | [`docs/TEST_REPORT.txt`](docs/TEST_REPORT.txt) | generated: 30 cases, 183 checks, 0 failures |
 | [`docs/EXECUTION_EVIDENCE.txt`](docs/EXECUTION_EVIDENCE.txt) | generated: one complete execution per algorithm, Section 7.2 |
+| [`docs/MISSION_REPORT.txt`](docs/MISSION_REPORT.txt) | generated: 62 cases, 429 checks, 0 failures — all ten missions played through |
+| [`docs/screens/`](docs/screens/) | sixteen screens rendered straight from the game |
 
-Both generated files come straight out of the test binary:
+All three generated reports come straight out of the test binaries:
 
 ```sh
 mingw32-make evidence
@@ -125,6 +141,32 @@ There is no answer key in this project. A level's reference answer is the output
 engine run on that level's own graph, computed when the campaign is built — which is what
 Section 7.2 means when it asks the demonstration to establish that the algorithm is
 executing rather than displaying a stored answer.
+
+## How it is verified
+
+Three independent passes, because each catches what the others cannot.
+
+**The engine is checked against the specification's invariants.** `Validator` re-derives
+what it needs from the graph itself and checks each result without consulting the algorithm
+that produced it — a shortest-path tree is checked by relaxing every edge, an MST by
+counting components after removal, a maximum flow by cutting. 30 cases, 183 checks.
+
+**The missions are played.** `tests/game/MissionTests.cpp` opens no window: it drives
+`MissionSession` with the same calls the mouse and keyboard produce and plays all ten
+missions to a win and to a loss. It checks that a perfect run clears the mission with three
+stars inside the heat budget, that wrong clicks are counted and the feedback names the rule
+without naming the answer, that sets stay editable until submitted, and that step / back /
+run / restart agree with each other. 62 cases, 429 checks.
+
+That second pass is not redundant. It found Mission 2.1 to be **unwinnable**: heat was
+being charged for the parent street of every district Dijkstra settles — the whole
+shortest-path tree — against a budget sized for one route, so flawless play cost 24 against
+a capacity of 20. The engine was correct, the validator was satisfied, and the mission could
+not be completed by anyone. Only playing it showed that.
+
+**The screens are looked at.** `--shots` renders all sixteen to PNG. This caught the
+adjacency matrix drawing its column headers in a proportional font, where the padding that
+aligns the table measured nothing and the header read `VaultMarket DocksBridge`.
 
 ## Constraints honoured
 
