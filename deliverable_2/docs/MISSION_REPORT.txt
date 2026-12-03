@@ -1,0 +1,1049 @@
+=========================================================
+  VAULT HEIST - MISSION PLAYTHROUGH REPORT
+  Every mission played through: perfectly, with one
+  mistake, and until the budget ran out. No window is
+  opened; MissionSession holds the rules and has no
+  SFML reference at all.
+=========================================================
+
+[1] Mission 1.1 Map the City carries the content the specification asks for
+    input     : V=6 E=7
+    expected  : has a mission briefing = true
+    actual    : has a mission briefing = true   [PASS]
+    expected  : has a stated concept = true
+    actual    : has a stated concept = true   [PASS]
+    expected  : has a prompt telling the player what to do = true
+    actual    : has a prompt telling the player what to do = true   [PASS]
+    expected  : has the short explanation the result view shows = true
+    actual    : has the short explanation the result view shows = true   [PASS]
+    expected  : belongs to a named act = true
+    actual    : belongs to a named act = true   [PASS]
+    expected  : has a heat or mistake budget of at least one = true
+    actual    : has a heat or mistake budget of at least one = true   [PASS]
+    expected  : has something for the player to answer = true
+    actual    : has something for the player to answer = true   [PASS]
+    expected  : every district sits at a fixed point inside the canvas = true
+    actual    : every district sits at a fixed point inside the canvas = true   [PASS]
+    note      : Mission 1.1 compares representations and runs no algorithm
+
+[2] Mission 1.2 Scout the Districts carries the content the specification asks for
+    input     : V=7 E=7
+    expected  : has a mission briefing = true
+    actual    : has a mission briefing = true   [PASS]
+    expected  : has a stated concept = true
+    actual    : has a stated concept = true   [PASS]
+    expected  : has a prompt telling the player what to do = true
+    actual    : has a prompt telling the player what to do = true   [PASS]
+    expected  : has the short explanation the result view shows = true
+    actual    : has the short explanation the result view shows = true   [PASS]
+    expected  : belongs to a named act = true
+    actual    : belongs to a named act = true   [PASS]
+    expected  : has a heat or mistake budget of at least one = true
+    actual    : has a heat or mistake budget of at least one = true   [PASS]
+    expected  : has something for the player to answer = true
+    actual    : has something for the player to answer = true   [PASS]
+    expected  : every district sits at a fixed point inside the canvas = true
+    actual    : every district sits at a fixed point inside the canvas = true   [PASS]
+    expected  : the engine produced displayable states for it = true
+    actual    : the engine produced displayable states for it = true   [PASS]
+    expected  : the engine produced a reference answer = true
+    actual    : the engine produced a reference answer = true   [PASS]
+    validator : PASS  the algorithm emitted at least one state the interface can display
+    validator : PASS  every state carries one entry per district and per street, a code the renderer knows, and a message explaining the step
+
+[3] Mission 2.1 Fastest Escape carries the content the specification asks for
+    input     : V=7 E=9
+    expected  : has a mission briefing = true
+    actual    : has a mission briefing = true   [PASS]
+    expected  : has a stated concept = true
+    actual    : has a stated concept = true   [PASS]
+    expected  : has a prompt telling the player what to do = true
+    actual    : has a prompt telling the player what to do = true   [PASS]
+    expected  : has the short explanation the result view shows = true
+    actual    : has the short explanation the result view shows = true   [PASS]
+    expected  : belongs to a named act = true
+    actual    : belongs to a named act = true   [PASS]
+    expected  : has a heat or mistake budget of at least one = true
+    actual    : has a heat or mistake budget of at least one = true   [PASS]
+    expected  : has something for the player to answer = true
+    actual    : has something for the player to answer = true   [PASS]
+    expected  : every district sits at a fixed point inside the canvas = true
+    actual    : every district sits at a fixed point inside the canvas = true   [PASS]
+    expected  : the engine produced displayable states for it = true
+    actual    : the engine produced displayable states for it = true   [PASS]
+    expected  : the engine produced a reference answer = true
+    actual    : the engine produced a reference answer = true   [PASS]
+    validator : PASS  the algorithm emitted at least one state the interface can display
+    validator : PASS  every state carries one entry per district and per street, a code the renderer knows, and a message explaining the step
+
+[4] Mission 2.2 Toll Trap carries the content the specification asks for
+    input     : V=5 E=5
+    expected  : has a mission briefing = true
+    actual    : has a mission briefing = true   [PASS]
+    expected  : has a stated concept = true
+    actual    : has a stated concept = true   [PASS]
+    expected  : has a prompt telling the player what to do = true
+    actual    : has a prompt telling the player what to do = true   [PASS]
+    expected  : has the short explanation the result view shows = true
+    actual    : has the short explanation the result view shows = true   [PASS]
+    expected  : belongs to a named act = true
+    actual    : belongs to a named act = true   [PASS]
+    expected  : has a heat or mistake budget of at least one = true
+    actual    : has a heat or mistake budget of at least one = true   [PASS]
+    expected  : has something for the player to answer = true
+    actual    : has something for the player to answer = true   [PASS]
+    expected  : every district sits at a fixed point inside the canvas = true
+    actual    : every district sits at a fixed point inside the canvas = true   [PASS]
+    expected  : the engine produced displayable states for it = true
+    actual    : the engine produced displayable states for it = true   [PASS]
+    expected  : the engine produced a reference answer = true
+    actual    : the engine produced a reference answer = true   [PASS]
+    validator : PASS  the algorithm emitted at least one state the interface can display
+    validator : PASS  every state carries one entry per district and per street, a code the renderer knows, and a message explaining the step
+
+[5] Mission 3.1 Build the Tunnel carries the content the specification asks for
+    input     : V=7 E=9
+    expected  : has a mission briefing = true
+    actual    : has a mission briefing = true   [PASS]
+    expected  : has a stated concept = true
+    actual    : has a stated concept = true   [PASS]
+    expected  : has a prompt telling the player what to do = true
+    actual    : has a prompt telling the player what to do = true   [PASS]
+    expected  : has the short explanation the result view shows = true
+    actual    : has the short explanation the result view shows = true   [PASS]
+    expected  : belongs to a named act = true
+    actual    : belongs to a named act = true   [PASS]
+    expected  : has a heat or mistake budget of at least one = true
+    actual    : has a heat or mistake budget of at least one = true   [PASS]
+    expected  : has something for the player to answer = true
+    actual    : has something for the player to answer = true   [PASS]
+    expected  : every district sits at a fixed point inside the canvas = true
+    actual    : every district sits at a fixed point inside the canvas = true   [PASS]
+    expected  : the engine produced displayable states for it = true
+    actual    : the engine produced displayable states for it = true   [PASS]
+    expected  : the engine produced a reference answer = true
+    actual    : the engine produced a reference answer = true   [PASS]
+    validator : PASS  the algorithm emitted at least one state the interface can display
+    validator : PASS  every state carries one entry per district and per street, a code the renderer knows, and a message explaining the step
+
+[6] Mission 3.2 Power the District carries the content the specification asks for
+    input     : V=6 E=8
+    expected  : has a mission briefing = true
+    actual    : has a mission briefing = true   [PASS]
+    expected  : has a stated concept = true
+    actual    : has a stated concept = true   [PASS]
+    expected  : has a prompt telling the player what to do = true
+    actual    : has a prompt telling the player what to do = true   [PASS]
+    expected  : has the short explanation the result view shows = true
+    actual    : has the short explanation the result view shows = true   [PASS]
+    expected  : belongs to a named act = true
+    actual    : belongs to a named act = true   [PASS]
+    expected  : has a heat or mistake budget of at least one = true
+    actual    : has a heat or mistake budget of at least one = true   [PASS]
+    expected  : has something for the player to answer = true
+    actual    : has something for the player to answer = true   [PASS]
+    expected  : every district sits at a fixed point inside the canvas = true
+    actual    : every district sits at a fixed point inside the canvas = true   [PASS]
+    expected  : the engine produced displayable states for it = true
+    actual    : the engine produced displayable states for it = true   [PASS]
+    expected  : the engine produced a reference answer = true
+    actual    : the engine produced a reference answer = true   [PASS]
+    validator : PASS  the algorithm emitted at least one state the interface can display
+    validator : PASS  every state carries one entry per district and per street, a code the renderer knows, and a message explaining the step
+
+[7] Mission 4.1 Schedule the Heist carries the content the specification asks for
+    input     : V=6 E=6
+    expected  : has a mission briefing = true
+    actual    : has a mission briefing = true   [PASS]
+    expected  : has a stated concept = true
+    actual    : has a stated concept = true   [PASS]
+    expected  : has a prompt telling the player what to do = true
+    actual    : has a prompt telling the player what to do = true   [PASS]
+    expected  : has the short explanation the result view shows = true
+    actual    : has the short explanation the result view shows = true   [PASS]
+    expected  : belongs to a named act = true
+    actual    : belongs to a named act = true   [PASS]
+    expected  : has a heat or mistake budget of at least one = true
+    actual    : has a heat or mistake budget of at least one = true   [PASS]
+    expected  : has something for the player to answer = true
+    actual    : has something for the player to answer = true   [PASS]
+    expected  : every district sits at a fixed point inside the canvas = true
+    actual    : every district sits at a fixed point inside the canvas = true   [PASS]
+    expected  : the engine produced displayable states for it = true
+    actual    : the engine produced displayable states for it = true   [PASS]
+    expected  : the engine produced a reference answer = true
+    actual    : the engine produced a reference answer = true   [PASS]
+    validator : PASS  the algorithm emitted at least one state the interface can display
+    validator : PASS  every state carries one entry per district and per street, a code the renderer knows, and a message explaining the step
+
+[8] Mission 4.2 Crew Assignment carries the content the specification asks for
+    input     : V=6 E=8
+    expected  : has a mission briefing = true
+    actual    : has a mission briefing = true   [PASS]
+    expected  : has a stated concept = true
+    actual    : has a stated concept = true   [PASS]
+    expected  : has a prompt telling the player what to do = true
+    actual    : has a prompt telling the player what to do = true   [PASS]
+    expected  : has the short explanation the result view shows = true
+    actual    : has the short explanation the result view shows = true   [PASS]
+    expected  : belongs to a named act = true
+    actual    : belongs to a named act = true   [PASS]
+    expected  : has a heat or mistake budget of at least one = true
+    actual    : has a heat or mistake budget of at least one = true   [PASS]
+    expected  : has something for the player to answer = true
+    actual    : has something for the player to answer = true   [PASS]
+    expected  : every district sits at a fixed point inside the canvas = true
+    actual    : every district sits at a fixed point inside the canvas = true   [PASS]
+    expected  : the engine produced displayable states for it = true
+    actual    : the engine produced displayable states for it = true   [PASS]
+    expected  : the engine produced a reference answer = true
+    actual    : the engine produced a reference answer = true   [PASS]
+    validator : PASS  the algorithm emitted at least one state the interface can display
+    validator : PASS  every state carries one entry per district and per street, a code the renderer knows, and a message explaining the step
+
+[9] Mission 5.1 Find the Weak Point carries the content the specification asks for
+    input     : V=7 E=8
+    expected  : has a mission briefing = true
+    actual    : has a mission briefing = true   [PASS]
+    expected  : has a stated concept = true
+    actual    : has a stated concept = true   [PASS]
+    expected  : has a prompt telling the player what to do = true
+    actual    : has a prompt telling the player what to do = true   [PASS]
+    expected  : has the short explanation the result view shows = true
+    actual    : has the short explanation the result view shows = true   [PASS]
+    expected  : belongs to a named act = true
+    actual    : belongs to a named act = true   [PASS]
+    expected  : has a heat or mistake budget of at least one = true
+    actual    : has a heat or mistake budget of at least one = true   [PASS]
+    expected  : has something for the player to answer = true
+    actual    : has something for the player to answer = true   [PASS]
+    expected  : every district sits at a fixed point inside the canvas = true
+    actual    : every district sits at a fixed point inside the canvas = true   [PASS]
+    expected  : the engine produced displayable states for it = true
+    actual    : the engine produced displayable states for it = true   [PASS]
+    expected  : the engine produced a reference answer = true
+    actual    : the engine produced a reference answer = true   [PASS]
+    validator : PASS  the algorithm emitted at least one state the interface can display
+    validator : PASS  every state carries one entry per district and per street, a code the renderer knows, and a message explaining the step
+
+[10] Mission 5.2 Escape Capacity carries the content the specification asks for
+    input     : V=6 E=8
+    expected  : has a mission briefing = true
+    actual    : has a mission briefing = true   [PASS]
+    expected  : has a stated concept = true
+    actual    : has a stated concept = true   [PASS]
+    expected  : has a prompt telling the player what to do = true
+    actual    : has a prompt telling the player what to do = true   [PASS]
+    expected  : has the short explanation the result view shows = true
+    actual    : has the short explanation the result view shows = true   [PASS]
+    expected  : belongs to a named act = true
+    actual    : belongs to a named act = true   [PASS]
+    expected  : has a heat or mistake budget of at least one = true
+    actual    : has a heat or mistake budget of at least one = true   [PASS]
+    expected  : has something for the player to answer = true
+    actual    : has something for the player to answer = true   [PASS]
+    expected  : every district sits at a fixed point inside the canvas = true
+    actual    : every district sits at a fixed point inside the canvas = true   [PASS]
+    expected  : the engine produced displayable states for it = true
+    actual    : the engine produced displayable states for it = true   [PASS]
+    expected  : the engine produced a reference answer = true
+    actual    : the engine produced a reference answer = true   [PASS]
+    validator : PASS  the algorithm emitted at least one state the interface can display
+    validator : PASS  every state carries one entry per district and per street, a code the renderer knows, and a message explaining the step
+
+[11] Heat budgets follow Section 2.2, mission by mission
+    input     : all ten missions
+    expected  : 1.1 uses a mistake budget instead of the formula = 3
+    actual    : 1.1 uses a mistake budget instead of the formula = 3   [PASS]
+    expected  : 1.2 uses a mistake budget instead of the formula = 3
+    actual    : 1.2 uses a mistake budget instead of the formula = 3   [PASS]
+    expected  : 2.1 uses ceil(1.5 x 12) + 2 = 20
+    actual    : 2.1 uses ceil(1.5 x 12) + 2 = 20   [PASS]
+    expected  : 2.1 has a negative travel cost = false
+    actual    : 2.1 has a negative travel cost = false   [PASS]
+    expected  : 2.2 uses a mistake budget instead of the formula = 3
+    actual    : 2.2 uses a mistake budget instead of the formula = 3   [PASS]
+    expected  : 3.1 uses a mistake budget instead of the formula = 3
+    actual    : 3.1 uses a mistake budget instead of the formula = 3   [PASS]
+    expected  : 3.2 uses a mistake budget instead of the formula = 3
+    actual    : 3.2 uses a mistake budget instead of the formula = 3   [PASS]
+    expected  : 4.1 uses a mistake budget instead of the formula = 3
+    actual    : 4.1 uses a mistake budget instead of the formula = 3   [PASS]
+    expected  : 4.2 uses a mistake budget instead of the formula = 4
+    actual    : 4.2 uses a mistake budget instead of the formula = 4   [PASS]
+    expected  : 5.1 uses a mistake budget instead of the formula = 4
+    actual    : 5.1 uses a mistake budget instead of the formula = 4   [PASS]
+    expected  : 5.2 uses a mistake budget instead of the formula = 3
+    actual    : 5.2 uses a mistake budget instead of the formula = 3   [PASS]
+    note      : 2.2 Toll Trap carries negative tolls and is deliberately NOT a route mission, so its heat comes from a non-negative mistake penalty while its edge weights stay untouched - which is what Section 2.2 demands
+    expected  : 2.2's negative weights are still negative after the level is built = true
+    actual    : 2.2's negative weights are still negative after the level is built = true   [PASS]
+    expected  : 2.2 still detects its negative cycle = true
+    actual    : 2.2 still detects its negative cycle = true   [PASS]
+
+[12] Mission 1.1 Map the City - played perfectly
+    input     : the reference answer, clicked back in: 3 action(s)
+    expected  : the mission ends = true
+    actual    : the mission ends = true   [PASS]
+    expected  : it is solved = true
+    actual    : it is solved = true   [PASS]
+    expected  : stars = 3
+    actual    : stars = 3   [PASS]
+    expected  : mistakes = 0
+    actual    : mistakes = 0   [PASS]
+    expected  : the budget was never exhausted = true
+    actual    : the budget was never exhausted = true   [PASS]
+    expected  : the result view has a reference answer to show = true
+    actual    : the result view has a reference answer to show = true   [PASS]
+
+[13] Mission 1.1 - one mistake, then played correctly
+    input     : Section 2.3: at most one mistake is worth two stars
+    expected  : the mission still ends solved = true
+    actual    : the mission still ends solved = true   [PASS]
+    expected  : stars = 2
+    actual    : stars = 2   [PASS]
+    expected  : mistakes counted = 1
+    actual    : mistakes counted = 1   [PASS]
+
+[14] Mission 1.1 - the budget runs out
+    input     : Section 2.3: budget exhausted is zero stars, with a restart offered
+    expected  : the mission ends = true
+    actual    : the mission ends = true   [PASS]
+    expected  : it is solved = false
+    actual    : it is solved = false   [PASS]
+    expected  : stars = 0
+    actual    : stars = 0   [PASS]
+    expected  : the heat meter is full = true
+    actual    : the heat meter is full = true   [PASS]
+    expected  : after Restart, heat = 0
+    actual    : after Restart, heat = 0   [PASS]
+    expected  : after Restart, mistakes = 0
+    actual    : after Restart, mistakes = 0   [PASS]
+    expected  : after Restart, progress = 0
+    actual    : after Restart, progress = 0   [PASS]
+    expected  : after Restart, the mission is finished again = false
+    actual    : after Restart, the mission is finished again = false   [PASS]
+    expected  : a restarted mission can be solved = true
+    actual    : a restarted mission can be solved = true   [PASS]
+
+[15] Mission 1.2 Scout the Districts - played perfectly
+    input     : the reference answer, clicked back in: 7 action(s)
+    expected  : the mission ends = true
+    actual    : the mission ends = true   [PASS]
+    expected  : it is solved = true
+    actual    : it is solved = true   [PASS]
+    expected  : stars = 3
+    actual    : stars = 3   [PASS]
+    expected  : mistakes = 0
+    actual    : mistakes = 0   [PASS]
+    expected  : the budget was never exhausted = true
+    actual    : the budget was never exhausted = true   [PASS]
+    expected  : the result view has a reference answer to show = true
+    actual    : the result view has a reference answer to show = true   [PASS]
+
+[16] Mission 1.2 - one mistake, then played correctly
+    input     : Section 2.3: at most one mistake is worth two stars
+    expected  : the mission still ends solved = true
+    actual    : the mission still ends solved = true   [PASS]
+    expected  : stars = 2
+    actual    : stars = 2   [PASS]
+    expected  : mistakes counted = 1
+    actual    : mistakes counted = 1   [PASS]
+
+[17] Mission 1.2 - the budget runs out
+    input     : Section 2.3: budget exhausted is zero stars, with a restart offered
+    expected  : the mission ends = true
+    actual    : the mission ends = true   [PASS]
+    expected  : it is solved = false
+    actual    : it is solved = false   [PASS]
+    expected  : stars = 0
+    actual    : stars = 0   [PASS]
+    expected  : the heat meter is full = true
+    actual    : the heat meter is full = true   [PASS]
+    expected  : after Restart, heat = 0
+    actual    : after Restart, heat = 0   [PASS]
+    expected  : after Restart, mistakes = 0
+    actual    : after Restart, mistakes = 0   [PASS]
+    expected  : after Restart, progress = 0
+    actual    : after Restart, progress = 0   [PASS]
+    expected  : after Restart, the mission is finished again = false
+    actual    : after Restart, the mission is finished again = false   [PASS]
+    expected  : a restarted mission can be solved = true
+    actual    : a restarted mission can be solved = true   [PASS]
+
+[18] Mission 2.1 Fastest Escape - played perfectly
+    input     : the reference answer, clicked back in: 7 action(s)
+    expected  : the mission ends = true
+    actual    : the mission ends = true   [PASS]
+    expected  : it is solved = true
+    actual    : it is solved = true   [PASS]
+    expected  : stars = 3
+    actual    : stars = 3   [PASS]
+    expected  : mistakes = 0
+    actual    : mistakes = 0   [PASS]
+    expected  : the budget was never exhausted = true
+    actual    : the budget was never exhausted = true   [PASS]
+    expected  : the result view has a reference answer to show = true
+    actual    : the result view has a reference answer to show = true   [PASS]
+    note      : heat from travel cost: 12 of 20
+
+[19] Mission 2.1 - one mistake, then played correctly
+    input     : Section 2.3: at most one mistake is worth two stars
+    expected  : the mission still ends solved = true
+    actual    : the mission still ends solved = true   [PASS]
+    expected  : stars = 2
+    actual    : stars = 2   [PASS]
+    expected  : mistakes counted = 1
+    actual    : mistakes counted = 1   [PASS]
+
+[20] Mission 2.1 - the budget runs out
+    input     : Section 2.3: budget exhausted is zero stars, with a restart offered
+    expected  : the mission ends = true
+    actual    : the mission ends = true   [PASS]
+    expected  : it is solved = false
+    actual    : it is solved = false   [PASS]
+    expected  : stars = 0
+    actual    : stars = 0   [PASS]
+    expected  : the heat meter is full = true
+    actual    : the heat meter is full = true   [PASS]
+    expected  : after Restart, heat = 0
+    actual    : after Restart, heat = 0   [PASS]
+    expected  : after Restart, mistakes = 0
+    actual    : after Restart, mistakes = 0   [PASS]
+    expected  : after Restart, progress = 0
+    actual    : after Restart, progress = 0   [PASS]
+    expected  : after Restart, the mission is finished again = false
+    actual    : after Restart, the mission is finished again = false   [PASS]
+    expected  : a restarted mission can be solved = true
+    actual    : a restarted mission can be solved = true   [PASS]
+
+[21] Mission 2.2 Toll Trap - played perfectly
+    input     : the reference answer, clicked back in: 3 action(s)
+    expected  : the mission ends = true
+    actual    : the mission ends = true   [PASS]
+    expected  : it is solved = true
+    actual    : it is solved = true   [PASS]
+    expected  : stars = 3
+    actual    : stars = 3   [PASS]
+    expected  : mistakes = 0
+    actual    : mistakes = 0   [PASS]
+    expected  : the budget was never exhausted = true
+    actual    : the budget was never exhausted = true   [PASS]
+    expected  : the result view has a reference answer to show = true
+    actual    : the result view has a reference answer to show = true   [PASS]
+
+[22] Mission 2.2 - one mistake, then played correctly
+    input     : Section 2.3: at most one mistake is worth two stars
+    expected  : the mission still ends solved = true
+    actual    : the mission still ends solved = true   [PASS]
+    expected  : stars = 2
+    actual    : stars = 2   [PASS]
+    expected  : mistakes counted = 1
+    actual    : mistakes counted = 1   [PASS]
+
+[23] Mission 2.2 - the budget runs out
+    input     : Section 2.3: budget exhausted is zero stars, with a restart offered
+    expected  : the mission ends = true
+    actual    : the mission ends = true   [PASS]
+    expected  : it is solved = false
+    actual    : it is solved = false   [PASS]
+    expected  : stars = 0
+    actual    : stars = 0   [PASS]
+    expected  : the heat meter is full = true
+    actual    : the heat meter is full = true   [PASS]
+    expected  : after Restart, heat = 0
+    actual    : after Restart, heat = 0   [PASS]
+    expected  : after Restart, mistakes = 0
+    actual    : after Restart, mistakes = 0   [PASS]
+    expected  : after Restart, progress = 0
+    actual    : after Restart, progress = 0   [PASS]
+    expected  : after Restart, the mission is finished again = false
+    actual    : after Restart, the mission is finished again = false   [PASS]
+    expected  : a restarted mission can be solved = true
+    actual    : a restarted mission can be solved = true   [PASS]
+
+[24] Mission 3.1 Build the Tunnel - played perfectly
+    input     : the reference answer, clicked back in: 6 action(s)
+    expected  : the mission ends = true
+    actual    : the mission ends = true   [PASS]
+    expected  : it is solved = true
+    actual    : it is solved = true   [PASS]
+    expected  : stars = 3
+    actual    : stars = 3   [PASS]
+    expected  : mistakes = 0
+    actual    : mistakes = 0   [PASS]
+    expected  : the budget was never exhausted = true
+    actual    : the budget was never exhausted = true   [PASS]
+    expected  : the result view has a reference answer to show = true
+    actual    : the result view has a reference answer to show = true   [PASS]
+
+[25] Mission 3.1 - one mistake, then played correctly
+    input     : Section 2.3: at most one mistake is worth two stars
+    expected  : the mission still ends solved = true
+    actual    : the mission still ends solved = true   [PASS]
+    expected  : stars = 2
+    actual    : stars = 2   [PASS]
+    expected  : mistakes counted = 1
+    actual    : mistakes counted = 1   [PASS]
+
+[26] Mission 3.1 - the budget runs out
+    input     : Section 2.3: budget exhausted is zero stars, with a restart offered
+    expected  : the mission ends = true
+    actual    : the mission ends = true   [PASS]
+    expected  : it is solved = false
+    actual    : it is solved = false   [PASS]
+    expected  : stars = 0
+    actual    : stars = 0   [PASS]
+    expected  : the heat meter is full = true
+    actual    : the heat meter is full = true   [PASS]
+    expected  : after Restart, heat = 0
+    actual    : after Restart, heat = 0   [PASS]
+    expected  : after Restart, mistakes = 0
+    actual    : after Restart, mistakes = 0   [PASS]
+    expected  : after Restart, progress = 0
+    actual    : after Restart, progress = 0   [PASS]
+    expected  : after Restart, the mission is finished again = false
+    actual    : after Restart, the mission is finished again = false   [PASS]
+    expected  : a restarted mission can be solved = true
+    actual    : a restarted mission can be solved = true   [PASS]
+
+[27] Mission 3.2 Power the District - played perfectly
+    input     : the reference answer, clicked back in: 5 action(s)
+    expected  : the mission ends = true
+    actual    : the mission ends = true   [PASS]
+    expected  : it is solved = true
+    actual    : it is solved = true   [PASS]
+    expected  : stars = 3
+    actual    : stars = 3   [PASS]
+    expected  : mistakes = 0
+    actual    : mistakes = 0   [PASS]
+    expected  : the budget was never exhausted = true
+    actual    : the budget was never exhausted = true   [PASS]
+    expected  : the result view has a reference answer to show = true
+    actual    : the result view has a reference answer to show = true   [PASS]
+
+[28] Mission 3.2 - one mistake, then played correctly
+    input     : Section 2.3: at most one mistake is worth two stars
+    expected  : the mission still ends solved = true
+    actual    : the mission still ends solved = true   [PASS]
+    expected  : stars = 2
+    actual    : stars = 2   [PASS]
+    expected  : mistakes counted = 1
+    actual    : mistakes counted = 1   [PASS]
+
+[29] Mission 3.2 - the budget runs out
+    input     : Section 2.3: budget exhausted is zero stars, with a restart offered
+    expected  : the mission ends = true
+    actual    : the mission ends = true   [PASS]
+    expected  : it is solved = false
+    actual    : it is solved = false   [PASS]
+    expected  : stars = 0
+    actual    : stars = 0   [PASS]
+    expected  : the heat meter is full = true
+    actual    : the heat meter is full = true   [PASS]
+    expected  : after Restart, heat = 0
+    actual    : after Restart, heat = 0   [PASS]
+    expected  : after Restart, mistakes = 0
+    actual    : after Restart, mistakes = 0   [PASS]
+    expected  : after Restart, progress = 0
+    actual    : after Restart, progress = 0   [PASS]
+    expected  : after Restart, the mission is finished again = false
+    actual    : after Restart, the mission is finished again = false   [PASS]
+    expected  : a restarted mission can be solved = true
+    actual    : a restarted mission can be solved = true   [PASS]
+
+[30] Mission 4.1 Schedule the Heist - played perfectly
+    input     : the reference answer, clicked back in: 6 action(s)
+    expected  : the mission ends = true
+    actual    : the mission ends = true   [PASS]
+    expected  : it is solved = true
+    actual    : it is solved = true   [PASS]
+    expected  : stars = 3
+    actual    : stars = 3   [PASS]
+    expected  : mistakes = 0
+    actual    : mistakes = 0   [PASS]
+    expected  : the budget was never exhausted = true
+    actual    : the budget was never exhausted = true   [PASS]
+    expected  : the result view has a reference answer to show = true
+    actual    : the result view has a reference answer to show = true   [PASS]
+
+[31] Mission 4.1 - one mistake, then played correctly
+    input     : Section 2.3: at most one mistake is worth two stars
+    expected  : the mission still ends solved = true
+    actual    : the mission still ends solved = true   [PASS]
+    expected  : stars = 2
+    actual    : stars = 2   [PASS]
+    expected  : mistakes counted = 1
+    actual    : mistakes counted = 1   [PASS]
+
+[32] Mission 4.1 - the budget runs out
+    input     : Section 2.3: budget exhausted is zero stars, with a restart offered
+    expected  : the mission ends = true
+    actual    : the mission ends = true   [PASS]
+    expected  : it is solved = false
+    actual    : it is solved = false   [PASS]
+    expected  : stars = 0
+    actual    : stars = 0   [PASS]
+    expected  : the heat meter is full = true
+    actual    : the heat meter is full = true   [PASS]
+    expected  : after Restart, heat = 0
+    actual    : after Restart, heat = 0   [PASS]
+    expected  : after Restart, mistakes = 0
+    actual    : after Restart, mistakes = 0   [PASS]
+    expected  : after Restart, progress = 0
+    actual    : after Restart, progress = 0   [PASS]
+    expected  : after Restart, the mission is finished again = false
+    actual    : after Restart, the mission is finished again = false   [PASS]
+    expected  : a restarted mission can be solved = true
+    actual    : a restarted mission can be solved = true   [PASS]
+
+[33] Mission 4.2 Crew Assignment - played perfectly
+    input     : the reference answer, clicked back in: 6 action(s)
+    expected  : the mission ends = true
+    actual    : the mission ends = true   [PASS]
+    expected  : it is solved = true
+    actual    : it is solved = true   [PASS]
+    expected  : stars = 3
+    actual    : stars = 3   [PASS]
+    expected  : mistakes = 0
+    actual    : mistakes = 0   [PASS]
+    expected  : the budget was never exhausted = true
+    actual    : the budget was never exhausted = true   [PASS]
+    expected  : the result view has a reference answer to show = true
+    actual    : the result view has a reference answer to show = true   [PASS]
+
+[34] Mission 4.2 - one mistake, then played correctly
+    input     : Section 2.3: at most one mistake is worth two stars
+    expected  : the mission still ends solved = true
+    actual    : the mission still ends solved = true   [PASS]
+    expected  : stars = 2
+    actual    : stars = 2   [PASS]
+    expected  : mistakes counted = 1
+    actual    : mistakes counted = 1   [PASS]
+
+[35] Mission 4.2 - the budget runs out
+    input     : Section 2.3: budget exhausted is zero stars, with a restart offered
+    expected  : the mission ends = true
+    actual    : the mission ends = true   [PASS]
+    expected  : it is solved = false
+    actual    : it is solved = false   [PASS]
+    expected  : stars = 0
+    actual    : stars = 0   [PASS]
+    expected  : the heat meter is full = true
+    actual    : the heat meter is full = true   [PASS]
+    expected  : after Restart, heat = 0
+    actual    : after Restart, heat = 0   [PASS]
+    expected  : after Restart, mistakes = 0
+    actual    : after Restart, mistakes = 0   [PASS]
+    expected  : after Restart, progress = 0
+    actual    : after Restart, progress = 0   [PASS]
+    expected  : after Restart, the mission is finished again = false
+    actual    : after Restart, the mission is finished again = false   [PASS]
+    expected  : a restarted mission can be solved = true
+    actual    : a restarted mission can be solved = true   [PASS]
+
+[36] Mission 5.1 Find the Weak Point - played perfectly
+    input     : the reference answer, clicked back in: 4 action(s)
+    expected  : the mission ends = true
+    actual    : the mission ends = true   [PASS]
+    expected  : it is solved = true
+    actual    : it is solved = true   [PASS]
+    expected  : stars = 3
+    actual    : stars = 3   [PASS]
+    expected  : mistakes = 0
+    actual    : mistakes = 0   [PASS]
+    expected  : the budget was never exhausted = true
+    actual    : the budget was never exhausted = true   [PASS]
+    expected  : the result view has a reference answer to show = true
+    actual    : the result view has a reference answer to show = true   [PASS]
+
+[37] Mission 5.1 - one mistake, then played correctly
+    input     : Section 2.3: at most one mistake is worth two stars
+    expected  : the mission still ends solved = true
+    actual    : the mission still ends solved = true   [PASS]
+    expected  : stars = 2
+    actual    : stars = 2   [PASS]
+    expected  : mistakes counted = 1
+    actual    : mistakes counted = 1   [PASS]
+
+[38] Mission 5.1 - the budget runs out
+    input     : Section 2.3: budget exhausted is zero stars, with a restart offered
+    expected  : the mission ends = true
+    actual    : the mission ends = true   [PASS]
+    expected  : it is solved = false
+    actual    : it is solved = false   [PASS]
+    expected  : stars = 0
+    actual    : stars = 0   [PASS]
+    expected  : the heat meter is full = true
+    actual    : the heat meter is full = true   [PASS]
+    expected  : after Restart, heat = 0
+    actual    : after Restart, heat = 0   [PASS]
+    expected  : after Restart, mistakes = 0
+    actual    : after Restart, mistakes = 0   [PASS]
+    expected  : after Restart, progress = 0
+    actual    : after Restart, progress = 0   [PASS]
+    expected  : after Restart, the mission is finished again = false
+    actual    : after Restart, the mission is finished again = false   [PASS]
+    expected  : a restarted mission can be solved = true
+    actual    : a restarted mission can be solved = true   [PASS]
+
+[39] Mission 5.2 Escape Capacity - played perfectly
+    input     : the reference answer, clicked back in: 2 action(s)
+    expected  : the mission ends = true
+    actual    : the mission ends = true   [PASS]
+    expected  : it is solved = true
+    actual    : it is solved = true   [PASS]
+    expected  : stars = 3
+    actual    : stars = 3   [PASS]
+    expected  : mistakes = 0
+    actual    : mistakes = 0   [PASS]
+    expected  : the budget was never exhausted = true
+    actual    : the budget was never exhausted = true   [PASS]
+    expected  : the result view has a reference answer to show = true
+    actual    : the result view has a reference answer to show = true   [PASS]
+
+[40] Mission 5.2 - one mistake, then played correctly
+    input     : Section 2.3: at most one mistake is worth two stars
+    expected  : the mission still ends solved = true
+    actual    : the mission still ends solved = true   [PASS]
+    expected  : stars = 2
+    actual    : stars = 2   [PASS]
+    expected  : mistakes counted = 1
+    actual    : mistakes counted = 1   [PASS]
+
+[41] Mission 5.2 - the budget runs out
+    input     : Section 2.3: budget exhausted is zero stars, with a restart offered
+    expected  : the mission ends = true
+    actual    : the mission ends = true   [PASS]
+    expected  : it is solved = false
+    actual    : it is solved = false   [PASS]
+    expected  : stars = 0
+    actual    : stars = 0   [PASS]
+    expected  : the heat meter is full = true
+    actual    : the heat meter is full = true   [PASS]
+    expected  : after Restart, heat = 0
+    actual    : after Restart, heat = 0   [PASS]
+    expected  : after Restart, mistakes = 0
+    actual    : after Restart, mistakes = 0   [PASS]
+    expected  : after Restart, progress = 0
+    actual    : after Restart, progress = 0   [PASS]
+    expected  : after Restart, the mission is finished again = false
+    actual    : after Restart, the mission is finished again = false   [PASS]
+    expected  : a restarted mission can be solved = true
+    actual    : a restarted mission can be solved = true   [PASS]
+
+[42] Mission 1.2 - Step, Run and Restart walk the algorithm's states
+    input     : 30 recorded states
+    expected  : before Step, the algorithm has not started = false
+    actual    : before Step, the algorithm has not started = false   [PASS]
+    expected  : the canvas is still drawable before it starts = true
+    actual    : the canvas is still drawable before it starts = true   [PASS]
+    expected  : one Step moves to the first state = 0
+    actual    : one Step moves to the first state = 0   [PASS]
+    expected  : the first state carries a message for the panel = true
+    actual    : the first state carries a message for the panel = true   [PASS]
+    expected  : Run starts playing = true
+    actual    : Run starts playing = true   [PASS]
+    expected  : Run reaches the last state = true
+    actual    : Run reaches the last state = true   [PASS]
+    expected  : Run stops once it is finished = false
+    actual    : Run stops once it is finished = false   [PASS]
+    expected  : the last state is the final one = 29
+    actual    : the last state is the final one = 29   [PASS]
+    expected  : LEFT walks back one state = 28
+    actual    : LEFT walks back one state = 28   [PASS]
+    expected  : Restart returns to before the first state = false
+    actual    : Restart returns to before the first state = false   [PASS]
+
+[43] Mission 2.1 - Step, Run and Restart walk the algorithm's states
+    input     : 34 recorded states
+    expected  : before Step, the algorithm has not started = false
+    actual    : before Step, the algorithm has not started = false   [PASS]
+    expected  : the canvas is still drawable before it starts = true
+    actual    : the canvas is still drawable before it starts = true   [PASS]
+    expected  : one Step moves to the first state = 0
+    actual    : one Step moves to the first state = 0   [PASS]
+    expected  : the first state carries a message for the panel = true
+    actual    : the first state carries a message for the panel = true   [PASS]
+    expected  : Run starts playing = true
+    actual    : Run starts playing = true   [PASS]
+    expected  : Run reaches the last state = true
+    actual    : Run reaches the last state = true   [PASS]
+    expected  : Run stops once it is finished = false
+    actual    : Run stops once it is finished = false   [PASS]
+    expected  : the last state is the final one = 33
+    actual    : the last state is the final one = 33   [PASS]
+    expected  : LEFT walks back one state = 32
+    actual    : LEFT walks back one state = 32   [PASS]
+    expected  : Restart returns to before the first state = false
+    actual    : Restart returns to before the first state = false   [PASS]
+
+[44] Mission 2.2 - Step, Run and Restart walk the algorithm's states
+    input     : 23 recorded states
+    expected  : before Step, the algorithm has not started = false
+    actual    : before Step, the algorithm has not started = false   [PASS]
+    expected  : the canvas is still drawable before it starts = true
+    actual    : the canvas is still drawable before it starts = true   [PASS]
+    expected  : one Step moves to the first state = 0
+    actual    : one Step moves to the first state = 0   [PASS]
+    expected  : the first state carries a message for the panel = true
+    actual    : the first state carries a message for the panel = true   [PASS]
+    expected  : Run starts playing = true
+    actual    : Run starts playing = true   [PASS]
+    expected  : Run reaches the last state = true
+    actual    : Run reaches the last state = true   [PASS]
+    expected  : Run stops once it is finished = false
+    actual    : Run stops once it is finished = false   [PASS]
+    expected  : the last state is the final one = 22
+    actual    : the last state is the final one = 22   [PASS]
+    expected  : LEFT walks back one state = 21
+    actual    : LEFT walks back one state = 21   [PASS]
+    expected  : Restart returns to before the first state = false
+    actual    : Restart returns to before the first state = false   [PASS]
+
+[45] Mission 3.1 - Step, Run and Restart walk the algorithm's states
+    input     : 19 recorded states
+    expected  : before Step, the algorithm has not started = false
+    actual    : before Step, the algorithm has not started = false   [PASS]
+    expected  : the canvas is still drawable before it starts = true
+    actual    : the canvas is still drawable before it starts = true   [PASS]
+    expected  : one Step moves to the first state = 0
+    actual    : one Step moves to the first state = 0   [PASS]
+    expected  : the first state carries a message for the panel = true
+    actual    : the first state carries a message for the panel = true   [PASS]
+    expected  : Run starts playing = true
+    actual    : Run starts playing = true   [PASS]
+    expected  : Run reaches the last state = true
+    actual    : Run reaches the last state = true   [PASS]
+    expected  : Run stops once it is finished = false
+    actual    : Run stops once it is finished = false   [PASS]
+    expected  : the last state is the final one = 18
+    actual    : the last state is the final one = 18   [PASS]
+    expected  : LEFT walks back one state = 17
+    actual    : LEFT walks back one state = 17   [PASS]
+    expected  : Restart returns to before the first state = false
+    actual    : Restart returns to before the first state = false   [PASS]
+
+[46] Mission 3.2 - Step, Run and Restart walk the algorithm's states
+    input     : 14 recorded states
+    expected  : before Step, the algorithm has not started = false
+    actual    : before Step, the algorithm has not started = false   [PASS]
+    expected  : the canvas is still drawable before it starts = true
+    actual    : the canvas is still drawable before it starts = true   [PASS]
+    expected  : one Step moves to the first state = 0
+    actual    : one Step moves to the first state = 0   [PASS]
+    expected  : the first state carries a message for the panel = true
+    actual    : the first state carries a message for the panel = true   [PASS]
+    expected  : Run starts playing = true
+    actual    : Run starts playing = true   [PASS]
+    expected  : Run reaches the last state = true
+    actual    : Run reaches the last state = true   [PASS]
+    expected  : Run stops once it is finished = false
+    actual    : Run stops once it is finished = false   [PASS]
+    expected  : the last state is the final one = 13
+    actual    : the last state is the final one = 13   [PASS]
+    expected  : LEFT walks back one state = 12
+    actual    : LEFT walks back one state = 12   [PASS]
+    expected  : Restart returns to before the first state = false
+    actual    : Restart returns to before the first state = false   [PASS]
+
+[47] Mission 4.1 - Step, Run and Restart walk the algorithm's states
+    input     : 14 recorded states
+    expected  : before Step, the algorithm has not started = false
+    actual    : before Step, the algorithm has not started = false   [PASS]
+    expected  : the canvas is still drawable before it starts = true
+    actual    : the canvas is still drawable before it starts = true   [PASS]
+    expected  : one Step moves to the first state = 0
+    actual    : one Step moves to the first state = 0   [PASS]
+    expected  : the first state carries a message for the panel = true
+    actual    : the first state carries a message for the panel = true   [PASS]
+    expected  : Run starts playing = true
+    actual    : Run starts playing = true   [PASS]
+    expected  : Run reaches the last state = true
+    actual    : Run reaches the last state = true   [PASS]
+    expected  : Run stops once it is finished = false
+    actual    : Run stops once it is finished = false   [PASS]
+    expected  : the last state is the final one = 13
+    actual    : the last state is the final one = 13   [PASS]
+    expected  : LEFT walks back one state = 12
+    actual    : LEFT walks back one state = 12   [PASS]
+    expected  : Restart returns to before the first state = false
+    actual    : Restart returns to before the first state = false   [PASS]
+
+[48] Mission 4.2 - Step, Run and Restart walk the algorithm's states
+    input     : 14 recorded states
+    expected  : before Step, the algorithm has not started = false
+    actual    : before Step, the algorithm has not started = false   [PASS]
+    expected  : the canvas is still drawable before it starts = true
+    actual    : the canvas is still drawable before it starts = true   [PASS]
+    expected  : one Step moves to the first state = 0
+    actual    : one Step moves to the first state = 0   [PASS]
+    expected  : the first state carries a message for the panel = true
+    actual    : the first state carries a message for the panel = true   [PASS]
+    expected  : Run starts playing = true
+    actual    : Run starts playing = true   [PASS]
+    expected  : Run reaches the last state = true
+    actual    : Run reaches the last state = true   [PASS]
+    expected  : Run stops once it is finished = false
+    actual    : Run stops once it is finished = false   [PASS]
+    expected  : the last state is the final one = 13
+    actual    : the last state is the final one = 13   [PASS]
+    expected  : LEFT walks back one state = 12
+    actual    : LEFT walks back one state = 12   [PASS]
+    expected  : Restart returns to before the first state = false
+    actual    : Restart returns to before the first state = false   [PASS]
+
+[49] Mission 5.1 - Step, Run and Restart walk the algorithm's states
+    input     : 22 recorded states
+    expected  : before Step, the algorithm has not started = false
+    actual    : before Step, the algorithm has not started = false   [PASS]
+    expected  : the canvas is still drawable before it starts = true
+    actual    : the canvas is still drawable before it starts = true   [PASS]
+    expected  : one Step moves to the first state = 0
+    actual    : one Step moves to the first state = 0   [PASS]
+    expected  : the first state carries a message for the panel = true
+    actual    : the first state carries a message for the panel = true   [PASS]
+    expected  : Run starts playing = true
+    actual    : Run starts playing = true   [PASS]
+    expected  : Run reaches the last state = true
+    actual    : Run reaches the last state = true   [PASS]
+    expected  : Run stops once it is finished = false
+    actual    : Run stops once it is finished = false   [PASS]
+    expected  : the last state is the final one = 21
+    actual    : the last state is the final one = 21   [PASS]
+    expected  : LEFT walks back one state = 20
+    actual    : LEFT walks back one state = 20   [PASS]
+    expected  : Restart returns to before the first state = false
+    actual    : Restart returns to before the first state = false   [PASS]
+
+[50] Mission 5.2 - Step, Run and Restart walk the algorithm's states
+    input     : 6 recorded states
+    expected  : before Step, the algorithm has not started = false
+    actual    : before Step, the algorithm has not started = false   [PASS]
+    expected  : the canvas is still drawable before it starts = true
+    actual    : the canvas is still drawable before it starts = true   [PASS]
+    expected  : one Step moves to the first state = 0
+    actual    : one Step moves to the first state = 0   [PASS]
+    expected  : the first state carries a message for the panel = true
+    actual    : the first state carries a message for the panel = true   [PASS]
+    expected  : Run starts playing = true
+    actual    : Run starts playing = true   [PASS]
+    expected  : Run reaches the last state = true
+    actual    : Run reaches the last state = true   [PASS]
+    expected  : Run stops once it is finished = false
+    actual    : Run stops once it is finished = false   [PASS]
+    expected  : the last state is the final one = 5
+    actual    : the last state is the final one = 5   [PASS]
+    expected  : LEFT walks back one state = 4
+    actual    : LEFT walks back one state = 4   [PASS]
+    expected  : Restart returns to before the first state = false
+    actual    : Restart returns to before the first state = false   [PASS]
+
+[51] Building a set answer is editable and costs nothing
+    input     : 5.1 Find the Weak Point
+    expected  : after picking one district, progress = 1
+    actual    : after picking one district, progress = 1   [PASS]
+    expected  : clicking it again takes it back, progress = 0
+    actual    : clicking it again takes it back, progress = 0   [PASS]
+    expected  : changing your mind is not a mistake = 0
+    actual    : changing your mind is not a mistake = 0   [PASS]
+    note      : only submitting a wrong set counts against the player
+
+[52] An incomplete set is rejected, and says what is missing
+    input     : 5.1, submitted with one of two districts and one of two streets
+    expected  : the mission was solved = false
+    actual    : the mission was solved = false   [PASS]
+    expected  : it counted as one mistake = 1
+    actual    : it counted as one mistake = 1   [PASS]
+    expected  : the feedback names what is missing = true
+    actual    : the feedback names what is missing = true   [PASS]
+    note      : 1 district(s) missing. 1 street(s) missing. Adjust the selection and submit again.  Press SPACE to step the algorithm and watch what it does next.
+
+[53] An over-full set is rejected, and says so differently
+    input     : 5.1, submitted with one district too many
+    expected  : the mission was solved = false
+    actual    : the mission was solved = false   [PASS]
+    expected  : the feedback names the surplus = true
+    actual    : the feedback names the surplus = true   [PASS]
+    note      : 1 district(s) should not be there. Adjust the selection and submit again.  Press SPACE to step the algorithm and watch what it does next.
+
+[54] Kruskal distinguishes 'not yet' from 'never'
+    input     : 3.1, clicking a street that is in the tree but due later
+    expected  : the feedback says cost order decides when = true
+    actual    : the feedback says cost order decides when = true   [PASS]
+    note      : Vault-Docks does belong to the tree, but not yet - cost order decides when.  Kruskal takes the cheapest street left whose two ends are still in different components.
+
+[55] Kruskal explains a rejected street by cycles, not by cost
+    input     : 3.1, clicking a street the algorithm never takes
+    expected  : the feedback says it would close a cycle = true
+    actual    : the feedback says it would close a cycle = true   [PASS]
+    note      : Vault-Market is never taken: by the time it is reached, both of its ends are already joined, so it would close a cycle.  Kruskal takes the cheapest street left whose two ends are still in different components.
+
+[56] A wrong click names the rule, never the answer
+    input     : 2.1 Fastest Escape
+    expected  : the correct district's name appears in the feedback = false
+    actual    : the correct district's name appears in the feedback = false   [PASS]
+    expected  : the rule is stated instead = true
+    actual    : the rule is stated instead = true   [PASS]
+    note      : Alley is not the one.  Dijkstra settles the unsettled district with the smallest tentative distance.
+
+[57] An unfinished crew split is incomplete, not a mistake
+    input     : 4.2, submitted with only one district placed
+    expected  : the mission was solved = false
+    actual    : the mission was solved = false   [PASS]
+    expected  : mistakes = 0
+    actual    : mistakes = 0   [PASS]
+    expected  : the feedback says how many are unplaced = true
+    actual    : the feedback says how many are unplaced = true   [PASS]
+    note      : 5 district(s) are still on no crew. Click each one to place it.
+
+[58] Submitting on a click-in-order mission costs nothing
+    input     : 1.2 Scout the Districts
+    expected  : mistakes = 0
+    actual    : mistakes = 0   [PASS]
+    expected  : the player is told how this mission is answered = true
+    actual    : the player is told how this mission is answered = true   [PASS]
+
+[59] A finished mission ignores further input
+    input     : 1.2, clicked again after it was solved
+    expected  : stars are unchanged = 3
+    actual    : stars are unchanged = 3   [PASS]
+    expected  : no mistakes were added = 0
+    actual    : no mistakes were added = 0   [PASS]
+
+[60] The campaign opens with Act 1 and nothing else
+    input     : a fresh campaign, no missions cleared
+    expected  : 1.1 is open = true
+    actual    : 1.1 is open = true   [PASS]
+    expected  : 1.2 is open = true
+    actual    : 1.2 is open = true   [PASS]
+    expected  : 2.1 is locked = false
+    actual    : 2.1 is locked = false   [PASS]
+    expected  : stars collected = 0
+    actual    : stars collected = 0   [PASS]
+    expected  : missions cleared = 0
+    actual    : missions cleared = 0   [PASS]
+
+[61] Clearing every mission in turn opens the whole campaign
+    input     : each mission played perfectly, in order
+    expected  : every mission was open by the time it was reached = true
+    actual    : every mission was open by the time it was reached = true   [PASS]
+    expected  : stars collected = 30
+    actual    : stars collected = 30   [PASS]
+    expected  : missions cleared = 10
+    actual    : missions cleared = 10   [PASS]
+
+[62] A better score replaces a worse one, and a worse one does not
+    input     : recording 1 star then 3, then 1 again, on mission 1.1
+    expected  : after one star = 1
+    actual    : after one star = 1   [PASS]
+    expected  : after beating it with three = 3
+    actual    : after beating it with three = 3   [PASS]
+    expected  : a later worse run does not take it away = 3
+    actual    : a later worse run does not take it away = 3   [PASS]
+
+=========================================================
+  cases   : 62, failed 0
+  checks  : 429, failed 0
+  result  : ALL TESTS PASSED
+=========================================================
