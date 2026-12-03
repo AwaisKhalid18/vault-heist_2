@@ -5,44 +5,46 @@
 
 namespace vh {
 
-void CanvasOverlay::reset(const Graph& graph) {
-    int n = graph.vertexCount();
-    int m = graph.edgeCount();
-    vertexMark.resize(n, -1);  vertexMark.fill(-1);
-    edgeMark.resize(m, -1);    edgeMark.fill(-1);
-    vertexOrder.resize(n, -1); vertexOrder.fill(-1);
-    edgeOrder.resize(m, -1);   edgeOrder.fill(-1);
-    hoverVertex = -1;
-    hoverEdge = -1;
-}
+Renderer::Renderer() : fontReady(false), monoReady(false) {}
 
-Renderer::Renderer() : fontReady(false) {}
-
-bool Renderer::loadFont() {
-    // A shipped face wins, so the game looks the same on another machine; otherwise fall
-    // back through the usual system faces. The list is a local array, not a global.
-    const char* candidates[6];
-    candidates[0] = "assets/font.ttf";
-    candidates[1] = "deliverable_2/assets/font.ttf";
-    candidates[2] = "C:/Windows/Fonts/segoeui.ttf";
-    candidates[3] = "C:/Windows/Fonts/arial.ttf";
-    candidates[4] = "C:/Windows/Fonts/consola.ttf";
-    candidates[5] = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf";
-
-    for (int i = 0; i < 6; i = i + 1) {
-        // Check the file is there before asking SFML for it: a failed open writes to
-        // stderr, and six probes would print five complaints on a perfectly normal start.
+// Opens the first face in a list that actually exists. The existence check comes first
+// because a failed open writes to stderr, and probing six paths would print five
+// complaints on a perfectly normal start.
+static bool openFirstAvailable(sf::Font& font, const char** candidates, int count) {
+    for (int i = 0; i < count; i = i + 1) {
         std::FILE* probe = std::fopen(candidates[i], "rb");
         if (probe == 0) { continue; }
         std::fclose(probe);
-
-        if (typeface.openFromFile(candidates[i])) {
-            fontReady = true;
-            return true;
-        }
+        if (font.openFromFile(candidates[i])) { return true; }
     }
-    fontReady = false;
     return false;
+}
+
+bool Renderer::loadFont() {
+    // A shipped face wins, so the game looks the same on another machine; otherwise fall
+    // back through the usual system faces. The lists are local arrays, not globals.
+    const char* proportional[6];
+    proportional[0] = "assets/font.ttf";
+    proportional[1] = "deliverable_2/assets/font.ttf";
+    proportional[2] = "C:/Windows/Fonts/segoeui.ttf";
+    proportional[3] = "C:/Windows/Fonts/arial.ttf";
+    proportional[4] = "C:/Windows/Fonts/tahoma.ttf";
+    proportional[5] = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf";
+
+    const char* fixedWidth[6];
+    fixedWidth[0] = "assets/mono.ttf";
+    fixedWidth[1] = "deliverable_2/assets/mono.ttf";
+    fixedWidth[2] = "C:/Windows/Fonts/consola.ttf";
+    fixedWidth[3] = "C:/Windows/Fonts/cour.ttf";
+    fixedWidth[4] = "C:/Windows/Fonts/lucon.ttf";
+    fixedWidth[5] = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf";
+
+    fontReady = openFirstAvailable(typeface, proportional, 6);
+    monoReady = openFirstAvailable(monoTypeface, fixedWidth, 6);
+
+    // Tabular text falls back to the proportional face rather than vanishing; it will be
+    // ragged, but it will still be there.
+    return fontReady;
 }
 
 float Renderer::textWidth(const std::string& text, unsigned int size) {
@@ -51,7 +53,7 @@ float Renderer::textWidth(const std::string& text, unsigned int size) {
     return probe.getLocalBounds().size.x;
 }
 
-void Renderer::drawText(sf::RenderWindow& window, const std::string& text, float x, float y,
+void Renderer::drawText(sf::RenderTarget& window, const std::string& text, float x, float y,
                         unsigned int size, sf::Color colour) {
     if (!fontReady) { return; }
     sf::Text label(typeface, text, size);
@@ -60,7 +62,16 @@ void Renderer::drawText(sf::RenderWindow& window, const std::string& text, float
     window.draw(label);
 }
 
-void Renderer::drawTextCentred(sf::RenderWindow& window, const std::string& text,
+void Renderer::drawMono(sf::RenderTarget& window, const std::string& text, float x, float y,
+                        unsigned int size, sf::Color colour) {
+    if (!monoReady) { drawText(window, text, x, y, size, colour); return; }
+    sf::Text label(monoTypeface, text, size);
+    label.setFillColor(colour);
+    label.setPosition(sf::Vector2f(x, y));
+    window.draw(label);
+}
+
+void Renderer::drawTextCentred(sf::RenderTarget& window, const std::string& text,
                                float centreX, float y, unsigned int size, sf::Color colour) {
     if (!fontReady) { return; }
     sf::Text label(typeface, text, size);
@@ -72,7 +83,7 @@ void Renderer::drawTextCentred(sf::RenderWindow& window, const std::string& text
 
 // Greedy word wrap. Returns the y just past the last line drawn, so callers can stack
 // blocks of prose without measuring anything themselves.
-float Renderer::drawWrapped(sf::RenderWindow& window, const std::string& text, float x,
+float Renderer::drawWrapped(sf::RenderTarget& window, const std::string& text, float x,
                             float y, float width, unsigned int size, sf::Color colour) {
     if (!fontReady) { return y; }
     float lineHeight = (float)size * 1.42f;
@@ -110,7 +121,7 @@ float Renderer::drawWrapped(sf::RenderWindow& window, const std::string& text, f
     return cursorY;
 }
 
-void Renderer::drawStyledLine(sf::RenderWindow& window, sf::Vector2f from, sf::Vector2f to,
+void Renderer::drawStyledLine(sf::RenderTarget& window, sf::Vector2f from, sf::Vector2f to,
                               sf::Color colour, float width, int style) {
     float dx = to.x - from.x;
     float dy = to.y - from.y;
@@ -148,7 +159,7 @@ void Renderer::drawStyledLine(sf::RenderWindow& window, sf::Vector2f from, sf::V
     }
 }
 
-void Renderer::drawArrowHead(sf::RenderWindow& window, sf::Vector2f from, sf::Vector2f to,
+void Renderer::drawArrowHead(sf::RenderTarget& window, sf::Vector2f from, sf::Vector2f to,
                              sf::Color colour, float size) {
     float dx = to.x - from.x;
     float dy = to.y - from.y;
@@ -212,7 +223,7 @@ int Renderer::edgeAt(const Graph& graph, sf::Vector2f point) {
     return best;
 }
 
-void Renderer::drawCanvasFrame(sf::RenderWindow& window, const std::string& heading,
+void Renderer::drawCanvasFrame(sf::RenderTarget& window, const std::string& heading,
                                const std::string& prompt) {
     sf::RectangleShape frame(sf::Vector2f(Theme::canvasWidth() - 24.0f, 756.0f));
     frame.setPosition(sf::Vector2f(12.0f, 32.0f));
@@ -226,7 +237,7 @@ void Renderer::drawCanvasFrame(sf::RenderWindow& window, const std::string& head
                 Theme::textPrimary());
 }
 
-void Renderer::drawGraph(sf::RenderWindow& window, const Graph& graph, const AlgoStep& step,
+void Renderer::drawGraph(sf::RenderTarget& window, const Graph& graph, const AlgoStep& step,
                          const CanvasOverlay& overlay, const LongArray& edgeLoad,
                          bool hasLoad) {
     float radius = Theme::vertexRadius();
@@ -354,7 +365,7 @@ void Renderer::drawGraph(sf::RenderWindow& window, const Graph& graph, const Alg
     }
 }
 
-void Renderer::drawLegend(sf::RenderWindow& window, float x, float y) {
+void Renderer::drawLegend(sf::RenderTarget& window, float x, float y) {
     drawText(window, "KEY  (colour is never the only cue)", x, y, 13u, Theme::textMuted());
     float cursorY = y + 20.0f;
 

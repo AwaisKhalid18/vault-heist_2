@@ -5,7 +5,7 @@ namespace vh {
 
 StatePanel::StatePanel() {}
 
-float StatePanel::drawSectionTitle(sf::RenderWindow& window, Renderer& renderer,
+float StatePanel::drawSectionTitle(sf::RenderTarget& window, Renderer& renderer,
                                    const std::string& title, float y) {
     renderer.drawText(window, title, Theme::panelLeft() + 16.0f, y, 13u, Theme::textMuted());
     sf::RectangleShape rule(sf::Vector2f(Theme::panelWidth() - 32.0f, 1.0f));
@@ -17,7 +17,7 @@ float StatePanel::drawSectionTitle(sf::RenderWindow& window, Renderer& renderer,
 
 // The algorithm's own table. The step says what kind it is, so the heading and the
 // formatting follow from the data rather than from the mission's name.
-float StatePanel::drawAuxTable(sf::RenderWindow& window, Renderer& renderer,
+float StatePanel::drawAuxTable(sf::RenderTarget& window, Renderer& renderer,
                                const Level& level, const AlgoStep& step, float y) {
     if (step.auxKind == AuxKind::NONE || step.auxValues.size() == 0) { return y; }
 
@@ -45,7 +45,7 @@ float StatePanel::drawAuxTable(sf::RenderWindow& window, Renderer& renderer,
                             + TextUtil::padLeft(TextUtil::fromInt(step.auxValues.at(e)), 4)
                             + " / " + TextUtil::fromInt(edge.capacity);
             sf::Color colour = Theme::stateColour(step.edgeState.at(e));
-            renderer.drawText(window, row, left, cursorY, 13u, colour);
+            renderer.drawMono(window, row, left, cursorY, 13u, colour);
             cursorY = cursorY + 17.0f;
         }
         return cursorY + 8.0f;
@@ -70,7 +70,7 @@ float StatePanel::drawAuxTable(sf::RenderWindow& window, Renderer& renderer,
         std::string row = TextUtil::padRight(level.graph.labelOf(v), 14)
                         + TextUtil::padLeft(value, 10);
         sf::Color colour = Theme::stateColour(step.vertexState.at(v));
-        renderer.drawText(window, row, left, cursorY, 13u, colour);
+        renderer.drawMono(window, row, left, cursorY, 13u, colour);
         cursorY = cursorY + 17.0f;
     }
     return cursorY + 8.0f;
@@ -78,7 +78,7 @@ float StatePanel::drawAuxTable(sf::RenderWindow& window, Renderer& renderer,
 
 // The queue, the stack, or whatever container the algorithm is currently holding. This is
 // the single most important thing on the panel for Missions 1.2 through 4.1.
-float StatePanel::drawFrontier(sf::RenderWindow& window, Renderer& renderer,
+float StatePanel::drawFrontier(sf::RenderTarget& window, Renderer& renderer,
                                const Level& level, const AlgoStep& step, float y) {
     if (step.auxName.size() == 0) { return y; }
 
@@ -121,7 +121,7 @@ float StatePanel::drawFrontier(sf::RenderWindow& window, Renderer& renderer,
     return cursorY + 34.0f;
 }
 
-float StatePanel::drawHeat(sf::RenderWindow& window, Renderer& renderer,
+float StatePanel::drawHeat(sf::RenderTarget& window, Renderer& renderer,
                            const ScoreManager& score, float y) {
     std::string title = score.isRouteLevel() ? "HEAT (travel cost + mistakes)"
                                              : "HEAT (mistakes only)";
@@ -152,7 +152,7 @@ float StatePanel::drawHeat(sf::RenderWindow& window, Renderer& renderer,
     return cursorY + 44.0f;
 }
 
-void StatePanel::draw(sf::RenderWindow& window, Renderer& renderer, const Level& level,
+void StatePanel::draw(sf::RenderTarget& window, Renderer& renderer, const Level& level,
                       const AlgoStep* step, int stepIndex, int stepCount,
                       const ScoreManager& score, const PanelFeedback& feedback,
                       int playerProgress, int playerTarget, bool autoPlaying,
@@ -195,7 +195,7 @@ void StatePanel::draw(sf::RenderWindow& window, Renderer& renderer, const Level&
         for (int i = 0; i <= (int)body.size(); i = i + 1) {
             char c = (i < (int)body.size()) ? body[i] : '\n';
             if (c == '\n') {
-                renderer.drawText(window, line, left, y, 12u, Theme::textPrimary());
+                renderer.drawMono(window, line, left, y, 12u, Theme::textPrimary());
                 y = y + 16.0f;
                 line.clear();
             } else {

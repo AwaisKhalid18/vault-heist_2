@@ -6,14 +6,14 @@
 
 namespace vh {
 
-void Game::drawMenu() {
-    renderer.drawTextCentred(window, "VAULT HEIST", 640.0f, 180.0f, 64u, Theme::accent());
-    renderer.drawTextCentred(window, "THE ESCAPE NETWORK", 640.0f, 256.0f, 26u,
+void Game::drawMenu(sf::RenderTarget& window) {
+    renderer->drawTextCentred(window, "VAULT HEIST", 640.0f, 180.0f, 64u, Theme::accent());
+    renderer->drawTextCentred(window, "THE ESCAPE NETWORK", 640.0f, 256.0f, 26u,
                              Theme::textPrimary());
-    renderer.drawTextCentred(window,
+    renderer->drawTextCentred(window,
         "The thief is out of the vault and the city alarm is live.",
         640.0f, 304.0f, 16u, Theme::textMuted());
-    renderer.drawTextCentred(window,
+    renderer->drawTextCentred(window,
         "Districts are vertices. Streets are edges. Ten missions, five acts, one algorithm each.",
         640.0f, 330.0f, 16u, Theme::textMuted());
 
@@ -33,21 +33,21 @@ void Game::drawMenu() {
         row.setOutlineThickness(selected ? 2.0f : 1.0f);
         window.draw(row);
 
-        renderer.drawTextCentred(window, std::string(options[i]), 640.0f, y + 9.0f, 18u,
+        renderer->drawTextCentred(window, std::string(options[i]), 640.0f, y + 9.0f, 18u,
                                  selected ? Theme::accent() : Theme::textPrimary());
     }
 
-    renderer.drawTextCentred(window,
+    renderer->drawTextCentred(window,
         std::string("Stars collected: ") + TextUtil::fromInt(campaign.totalStars()) + " / 30"
         + "     Missions cleared: " + TextUtil::fromInt(campaign.clearedCount()) + " / 10",
         640.0f, 606.0f, 15u, Theme::textMuted());
-    renderer.drawTextCentred(window, "arrow keys to choose, ENTER to confirm", 640.0f, 700.0f,
+    renderer->drawTextCentred(window, "arrow keys to choose, ENTER to confirm", 640.0f, 700.0f,
                              14u, Theme::textMuted());
 }
 
-void Game::drawMap() {
-    renderer.drawTextCentred(window, "CAMPAIGN MAP", 640.0f, 54.0f, 30u, Theme::accent());
-    renderer.drawTextCentred(window,
+void Game::drawMap(sf::RenderTarget& window) {
+    renderer->drawTextCentred(window, "CAMPAIGN MAP", 640.0f, 54.0f, 30u, Theme::accent());
+    renderer->drawTextCentred(window,
         "Five acts, ten missions. Clear a mission with at least one star to open the next.",
         640.0f, 98.0f, 15u, Theme::textMuted());
 
@@ -70,9 +70,9 @@ void Game::drawMap() {
         window.draw(card);
 
         sf::Color titleColour = unlocked ? Theme::textPrimary() : sf::Color(84, 88, 98);
-        renderer.drawText(window, level.code + "   " + level.name, x + 16.0f, y + 12.0f, 19u,
+        renderer->drawText(window, level.code + "   " + level.name, x + 16.0f, y + 12.0f, 19u,
                           unlocked ? Theme::accent() : sf::Color(96, 100, 110));
-        renderer.drawText(window, level.concepts, x + 16.0f, y + 40.0f, 13u,
+        renderer->drawText(window, level.concepts, x + 16.0f, y + 40.0f, 13u,
                           unlocked ? Theme::textMuted() : sf::Color(72, 76, 86));
 
         // Stars are shown as filled pips and as a count, so the score reads without relying
@@ -84,28 +84,29 @@ void Game::drawMap() {
             pip.setFillColor(s < stars ? Theme::accent() : sf::Color(44, 48, 58));
             window.draw(pip);
         }
-        renderer.drawText(window,
+        renderer->drawText(window,
             unlocked ? (TextUtil::fromInt(stars) + " / 3") : std::string("locked"),
             x + 396.0f, y + 48.0f, 13u, titleColour);
 
         if (level.actName != currentAct) {
             currentAct = level.actName;
-            renderer.drawText(window, currentAct, x + 16.0f, y - 22.0f, 13u, Theme::textMuted());
+            renderer->drawText(window, currentAct, x + 16.0f, y - 22.0f, 13u, Theme::textMuted());
         }
     }
 
-    renderer.drawTextCentred(window,
+    renderer->drawTextCentred(window,
         "arrow keys or mouse to choose, ENTER to play, ESC for the menu",
         640.0f, 752.0f, 14u, Theme::textMuted());
 }
 
-void Game::drawLevel() {
-    const Level& level = activeLevel();
+void Game::drawLevel(sf::RenderTarget& window) {
+    if (!mission.hasLevel()) { return; }
+    const Level& level = mission.level();
 
-    renderer.drawCanvasFrame(window, level.actName + "   -   " + level.name, level.question);
+    renderer->drawCanvasFrame(window, level.actName + "   -   " + level.name, level.question);
 
-    const AlgoStep* step = animation.current();
-    const AlgoStep& shown = (step != 0) ? *step : blankStep;
+    const AlgoStep* step = mission.currentStep();
+    const AlgoStep& shown = mission.displayedStep();
 
     LongArray load;
     bool hasLoad = false;
@@ -122,16 +123,19 @@ void Game::drawLevel() {
         hasLoad = true;
     }
 
-    renderer.drawGraph(window, level.graph, shown, overlay, load, hasLoad);
-    renderer.drawLegend(window, 28.0f, 640.0f);
+    renderer->drawGraph(window, level.graph, shown, mission.overlay(), load, hasLoad);
+    renderer->drawLegend(window, 28.0f, 640.0f);
 
-    panel.draw(window, renderer, level, step, animation.index(), animation.stepCount(),
-               score, feedback, playerProgress(), level.targetCount(),
-               animation.isPlaying(), representationMode);
+    panel.draw(window, *renderer, level, step, mission.animation().index(),
+               mission.animation().stepCount(),
+               mission.score(), mission.feedback(), mission.progress(),
+               mission.targetCount(),
+               mission.animation().isPlaying(), representationMode);
 }
 
-void Game::drawResult() {
-    const Level& level = activeLevel();
+void Game::drawResult(sf::RenderTarget& window) {
+    if (!mission.hasLevel()) { return; }
+    const Level& level = mission.level();
 
     sf::RectangleShape sheet(sf::Vector2f(900.0f, 650.0f));
     sheet.setPosition(sf::Vector2f(190.0f, 80.0f));
@@ -140,10 +144,10 @@ void Game::drawResult() {
     sheet.setOutlineThickness(2.0f);
     window.draw(sheet);
 
-    renderer.drawTextCentred(window, lastSolved ? "MISSION CLEARED" : "MISSION FAILED",
+    renderer->drawTextCentred(window, lastSolved ? "MISSION CLEARED" : "MISSION FAILED",
                              640.0f, 110.0f, 34u,
                              lastSolved ? Theme::good() : Theme::danger());
-    renderer.drawTextCentred(window, level.code + "  " + level.name, 640.0f, 158.0f, 20u,
+    renderer->drawTextCentred(window, level.code + "  " + level.name, 640.0f, 158.0f, 20u,
                              Theme::textPrimary());
 
     for (int s = 0; s < 3; s = s + 1) {
@@ -155,36 +159,37 @@ void Game::drawResult() {
         pip.setOutlineThickness(1.5f);
         window.draw(pip);
     }
-    renderer.drawTextCentred(window,
+    renderer->drawTextCentred(window,
         TextUtil::fromInt(lastStars) + " of 3 stars    heat "
-        + TextUtil::fromInt(score.heat()) + " / " + TextUtil::fromInt(score.capacity())
-        + "    mistakes " + TextUtil::fromInt(score.mistakes()),
+        + TextUtil::fromInt(mission.score().heat()) + " / "
+        + TextUtil::fromInt(mission.score().capacity())
+        + "    mistakes " + TextUtil::fromInt(mission.score().mistakes()),
         640.0f, 262.0f, 16u, Theme::textMuted());
 
     float y = 316.0f;
-    renderer.drawText(window, "REFERENCE ANSWER", 230.0f, y, 13u, Theme::textMuted());
-    y = renderer.drawWrapped(window, referenceAnswerText(), 230.0f, y + 24.0f, 820.0f, 15u,
+    renderer->drawText(window, "REFERENCE ANSWER", 230.0f, y, 13u, Theme::textMuted());
+    y = renderer->drawWrapped(window, mission.referenceAnswerText(), 230.0f, y + 24.0f, 820.0f, 15u,
                              Theme::textPrimary());
 
     y = y + 18.0f;
-    renderer.drawText(window, "WHY IT WORKS", 230.0f, y, 13u, Theme::textMuted());
-    renderer.drawWrapped(window, level.method, 230.0f, y + 24.0f, 820.0f, 15u,
+    renderer->drawText(window, "WHY IT WORKS", 230.0f, y, 13u, Theme::textMuted());
+    renderer->drawWrapped(window, level.method, 230.0f, y + 24.0f, 820.0f, 15u,
                          Theme::textPrimary());
 
     if (!lastSolved) {
-        renderer.drawTextCentred(window,
+        renderer->drawTextCentred(window,
             "The budget ran out. Nothing is lost - press R and work the rule again.",
             640.0f, 646.0f, 15u, Theme::danger());
     }
-    renderer.drawTextCentred(window, "ENTER for the campaign map     R to replay this mission",
+    renderer->drawTextCentred(window, "ENTER for the campaign map     R to replay this mission",
                              640.0f, 686.0f, 15u, Theme::textMuted());
 }
 
-void Game::drawHelp() {
-    renderer.drawTextCentred(window, "INSTRUCTIONS", 640.0f, 60.0f, 30u, Theme::accent());
+void Game::drawHelp(sf::RenderTarget& window) {
+    renderer->drawTextCentred(window, "INSTRUCTIONS", 640.0f, 60.0f, 30u, Theme::accent());
 
     float y = 128.0f;
-    y = renderer.drawWrapped(window,
+    y = renderer->drawWrapped(window,
         "Each mission hands you one graph algorithm and asks you to drive it. You are not "
         "watching it run - you are making the choice it would make, one step at a time. The "
         "panel on the right always shows the algorithm's own state: the queue it is holding, "
@@ -192,7 +197,7 @@ void Game::drawHelp() {
         180.0f, y, 920.0f, 16u, Theme::textPrimary());
 
     y = y + 20.0f;
-    renderer.drawText(window, "CONTROLS", 180.0f, y, 14u, Theme::textMuted());
+    renderer->drawText(window, "CONTROLS", 180.0f, y, 14u, Theme::textMuted());
     y = y + 26.0f;
 
     const char* keys[7];
@@ -206,15 +211,15 @@ void Game::drawHelp() {
     keys[6] = "TAB";        meanings[6] = "Mission 1.1: switch between the three representations";
 
     for (int i = 0; i < 7; i = i + 1) {
-        renderer.drawText(window, std::string(keys[i]), 200.0f, y, 15u, Theme::accent());
-        renderer.drawText(window, std::string(meanings[i]), 340.0f, y, 15u,
+        renderer->drawText(window, std::string(keys[i]), 200.0f, y, 15u, Theme::accent());
+        renderer->drawText(window, std::string(meanings[i]), 340.0f, y, 15u,
                           Theme::textPrimary());
         y = y + 26.0f;
     }
 
     y = y + 14.0f;
-    renderer.drawText(window, "HEAT", 180.0f, y, 14u, Theme::textMuted());
-    y = renderer.drawWrapped(window,
+    renderer->drawText(window, "HEAT", 180.0f, y, 14u, Theme::textMuted());
+    y = renderer->drawWrapped(window,
         "Heat is a gameplay budget and nothing to do with how fast an algorithm runs. On the "
         "one route mission with ordinary travel costs, crossing a street adds its cost to "
         "your heat, and the budget is ceil(1.5 x the best possible cost) + 2. Everywhere "
@@ -222,9 +227,9 @@ void Game::drawHelp() {
         "numbers would be meaningless, so heat comes from mistakes alone.",
         180.0f, y + 24.0f, 920.0f, 15u, Theme::textPrimary());
 
-    renderer.drawLegend(window, 180.0f, y + 24.0f);
+    renderer->drawLegend(window, 180.0f, y + 24.0f);
 
-    renderer.drawTextCentred(window, "ESC or ENTER to go back", 640.0f, 742.0f, 14u,
+    renderer->drawTextCentred(window, "ESC or ENTER to go back", 640.0f, 742.0f, 14u,
                              Theme::textMuted());
 }
 
