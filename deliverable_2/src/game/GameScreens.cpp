@@ -103,7 +103,13 @@ void Game::drawLevel(sf::RenderTarget& window) {
     if (!mission.hasLevel()) { return; }
     const Level& level = mission.level();
 
-    renderer->drawCanvasFrame(window, level.actName + "   -   " + level.name, level.question);
+    // The prompt is the level's own until a follow-up takes over.
+    std::string heading = level.actName + "   -   " + level.name;
+    if (mission.stageCount() > 1) {
+        heading = heading + "   (step " + TextUtil::fromInt(mission.stageIndex() + 1)
+                + " of " + TextUtil::fromInt(mission.stageCount()) + ")";
+    }
+    renderer->drawCanvasFrame(window, heading, mission.activePrompt());
 
     const AlgoStep* step = mission.currentStep();
     const AlgoStep& shown = mission.displayedStep();
@@ -130,7 +136,8 @@ void Game::drawLevel(sf::RenderTarget& window) {
                mission.animation().stepCount(),
                mission.score(), mission.feedback(), mission.progress(),
                mission.targetCount(),
-               mission.animation().isPlaying(), representationMode);
+               mission.animation().isPlaying(), representationMode,
+               mission.activeQuestion());
 }
 
 void Game::drawResult(sf::RenderTarget& window) {

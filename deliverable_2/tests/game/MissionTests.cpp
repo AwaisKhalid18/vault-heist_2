@@ -1,6 +1,7 @@
 #include <iostream>
 #include "TestRunner.h"
 #include "game/MissionSession.h"
+#include "core/GraphAlgorithms.h"
 #include "core/TextUtil.h"
 
 // Plays every mission, without opening a window.
@@ -18,8 +19,30 @@ namespace vh {
 
 class MissionDriver {
 public:
+    // Answers whatever follow-up is on screen, right, until none is left.
+    static void answerFollowUps(MissionSession& session) {
+        int guard = 0;
+        while (!session.isFinished() && session.activeQuestion() != 0 && guard < 100) {
+            const Question* q = session.activeQuestion();
+            if (q->kind == Question::CHOICE) {
+                session.answerChoice(q->answer);
+            } else {
+                for (int i = 0; i < q->expectedOrder.size(); i = i + 1) {
+                    session.clickVertex(q->expectedOrder.at(i));
+                }
+            }
+            guard = guard + 1;
+        }
+    }
+
     // Plays a mission exactly right, from the reference answer the engine produced.
     static void playPerfectly(MissionSession& session) {
+        playMainStage(session);
+        answerFollowUps(session);
+    }
+
+    // The level's own click interaction, stage 0, on its own.
+    static void playMainStage(MissionSession& session) {
         const Level& level = session.level();
 
         if (level.interaction == InteractionKind::VERTEX_SEQUENCE) {
@@ -508,6 +531,196 @@ static void checkInteractionRules(TestRunner& runner, LevelManager& campaign) {
 }
 
 // Section 6.1: the campaign map shows completion, and progression opens as missions clear.
+// Section 3 asks Mission 1.1 for degree, neighbour and representation questions, and
+// Mission 1.2 for a traversal, the connected components and a cycle test. One click shape
+// cannot carry that, so those missions carry follow-up questions. These checks exist
+// because the gap they close was real: before them, dfs, connectedComponents and
+// detectUndirectedCycle were implemented, tested, and never once called by the game.
+static void checkFollowUpQuestions(TestRunner& runner, LevelManager& campaign) {
+    // --- the engine entry points the game actually reaches ------------------------------
+    {
+        runner.beginCase("Act 1 reaches DFS, the component count and the cycle test",
+                         "Mission 1.2 Scout the Districts");
+        Level& scouting = campaign.level(1);
+
+        runner.expectTrue("Mission 1.2 asks more than the BFS order",
+                          scouting.followUps.size() >= 3);
+
+        bool hasStackRun = false;
+        bool hasComponentQuestion = false;
+        bool hasCycleQuestion = false;
+        for (int i = 0; i < scouting.followUps.size(); i = i + 1) {
+            const Question& q = scouting.followUps.at(i);
+            if (q.kind == Question::VERTEX_SEQUENCE && q.hasTrace) { hasStackRun = true; }
+            if (q.prompt.find("groups of districts") != std::string::npos) {
+                hasComponentQuestion = true;
+            }
+            if (q.prompt.find("round trip") != std::string::npos) { hasCycleQuestion = true; }
+        }
+        runner.expectTrue("a depth-first run is recorded, so the panel can show its stack",
+                          hasStackRun);
+        runner.expectTrue("the player is asked how many components there are",
+                          hasComponentQuestion);
+        runner.expectTrue("the player is asked whether a cycle exists", hasCycleQuestion);
+
+        // The city is deliberately in two pieces, so the component question has a real
+        // answer rather than the only answer a connected city could give.
+        AlgoTrace scratch;
+        AlgoResult comps = GraphAlgorithms::connectedComponents(scouting.graph, scratch);
+        runner.expectText("the city really is in two pieces", "2",
+                          TextUtil::fromInt(comps.componentCount));
+
+        AlgoTrace scratch2;
+        AlgoResult reach = GraphAlgorithms::bfs(scouting.graph, scouting.source, scratch2);
+        runner.expectTrue("a sweep from the Vault cannot reach the whole city, which is the "
+                          "point of counting components",
+                          reach.order.size() < scouting.graph.vertexCount());
+
+        // If the DFS follow-up simply replayed the BFS answer it would be decoration.
+        AlgoTrace scratch3;
+        AlgoResult depth = GraphAlgorithms::dfs(scouting.graph, scouting.source, scratch3);
+        bool ordersDiffer = false;
+        for (int i = 0; i < depth.order.size() && i < reach.order.size(); i = i + 1) {
+            if (depth.order.at(i) != reach.order.at(i)) { ordersDiffer = true; }
+        }
+        runner.expectTrue("DFS genuinely visits in a different order from BFS", ordersDiffer);
+    }
+
+    // --- Mission 1.1 asks more than one kind of question ---------------------------------
+    {
+        runner.beginCase("Mission 1.1 asks a neighbour and a representation question",
+                         "Mission 1.1 Map the City");
+        Level& reading = campaign.level(0);
+        runner.expectTrue("the degree question is not the only one",
+                          reading.followUps.size() >= 2);
+
+        bool matrixSizeCorrect = false;
+        int v = reading.graph.vertexCount();
+        for (int i = 0; i < reading.followUps.size(); i = i + 1) {
+            const Question& q = reading.followUps.at(i);
+            if (q.prompt.find("cells") == std::string::npos) { continue; }
+            if (q.answer >= 0 && q.answer < q.choices.size()
+                && q.choices.at(q.answer) == TextUtil::fromInt(v * v)) {
+                matrixSizeCorrect = true;
+            }
+        }
+        runner.expectTrue("the matrix question's answer really is V x V", matrixSizeCorrect);
+    }
+
+    // --- Mission 2.1 makes the player produce the route, not just the settle order --------
+    {
+        runner.beginCase("Mission 2.1 asks for the route itself",
+                         "Mission 2.1 Fastest Escape");
+        Level& escape = campaign.level(2);
+        runner.expectTrue("a follow-up exists", escape.followUps.size() >= 1);
+
+        bool routeOk = false;
+        for (int i = 0; i < escape.followUps.size(); i = i + 1) {
+            const Question& q = escape.followUps.at(i);
+            if (q.kind != Question::VERTEX_SEQUENCE || q.expectedOrder.size() < 2) { continue; }
+            // A route must start where the thief starts and end where they are going, and
+            // every consecutive pair must be joined by a street that really exists.
+            bool joined = true;
+            for (int k = 0; k + 1 < q.expectedOrder.size(); k = k + 1) {
+                bool found = false;
+                const IntArray& leaving = escape.graph.outgoing(q.expectedOrder.at(k));
+                for (int j = 0; j < leaving.size(); j = j + 1) {
+                    if (escape.graph.other(leaving.at(j), q.expectedOrder.at(k))
+                        == q.expectedOrder.at(k + 1)) { found = true; }
+                }
+                if (!found) { joined = false; }
+            }
+            if (joined && q.expectedOrder.at(0) == escape.source
+                && q.expectedOrder.at(q.expectedOrder.size() - 1) == escape.target) {
+                routeOk = true;
+            }
+        }
+        runner.expectTrue("the route runs from the Vault to the Airfield along real streets",
+                          routeOk);
+    }
+
+    // --- the rules a follow-up has to obey, the same ones a click obeys -------------------
+    for (int i = 0; i < campaign.levelCount(); i = i + 1) {
+        Level& level = campaign.level(i);
+        if (level.followUps.size() == 0) { continue; }
+
+        runner.beginCase(std::string("Mission ") + level.code
+                         + " follow-ups are answerable and never leak the answer",
+                         TextUtil::fromInt(level.followUps.size())
+                         + " follow-up question(s)");
+
+        bool everyQuestionWellFormed = true;
+        bool neverNamesAnswer = true;
+        for (int q = 0; q < level.followUps.size(); q = q + 1) {
+            const Question& question = level.followUps.at(q);
+            if (question.prompt.size() < 20 || question.rule.size() < 20) {
+                everyQuestionWellFormed = false;
+            }
+            if (question.kind == Question::CHOICE) {
+                if (question.choices.size() < 2) { everyQuestionWellFormed = false; }
+                if (question.answer < 0 || question.answer >= question.choices.size()) {
+                    everyQuestionWellFormed = false;
+                }
+                // The rule reminder is shown when the answer is wrong. If it contained the
+                // correct choice, being wrong once would hand the mission over.
+                if (question.answer >= 0 && question.answer < question.choices.size()) {
+                    const std::string& right = question.choices.at(question.answer);
+                    if (right.size() > 1 && question.rule.find(right) != std::string::npos) {
+                        neverNamesAnswer = false;
+                    }
+                }
+            } else if (question.expectedOrder.size() < 2) {
+                everyQuestionWellFormed = false;
+            }
+        }
+        runner.expectTrue("every follow-up has a prompt, a rule and a usable answer",
+                          everyQuestionWellFormed);
+        runner.expectTrue("no rule reminder contains the correct choice", neverNamesAnswer);
+
+        // A perfect run must clear every stage, not just the first.
+        MissionSession session;
+        session.begin(&level);
+        MissionDriver::playMainStage(session);
+        runner.expectFalse("answering the main interaction does not end the mission yet",
+                           session.isFinished());
+        runner.expectTrue("a follow-up is now on screen", session.activeQuestion() != 0);
+        runner.expectTrue("the prompt changes to the follow-up's",
+                          session.activePrompt() != level.question);
+
+        MissionDriver::answerFollowUps(session);
+        runner.expectTrue("answering every follow-up ends the mission", session.isFinished());
+        runner.expectTrue("and it is solved", session.isSolved());
+        runner.expectText("with three stars", "3", TextUtil::fromInt(session.stars()));
+
+        // A wrong answer costs a mistake and leaves the question up.
+        MissionSession slipped;
+        slipped.begin(&level);
+        MissionDriver::playMainStage(slipped);
+        const Question* first = slipped.activeQuestion();
+        if (first != 0 && first->kind == Question::CHOICE) {
+            int wrong = (first->answer == 0) ? 1 : 0;
+            int before = slipped.score().mistakes();
+            slipped.answerChoice(wrong);
+            runner.expectTrue("a wrong choice is counted as a mistake",
+                              slipped.score().mistakes() == before + 1);
+            runner.expectTrue("and the question is still the one to answer",
+                              slipped.activeQuestion() == first);
+            runner.expectTrue("and the feedback does not name the right choice",
+                              slipped.feedback().text.find(
+                                  first->choices.at(first->answer)) == std::string::npos);
+        } else if (first != 0) {
+            int wrong = -1;
+            for (int v = 0; v < level.graph.vertexCount() && wrong < 0; v = v + 1) {
+                if (v != first->expectedOrder.at(0)) { wrong = v; }
+            }
+            int before = slipped.score().mistakes();
+            slipped.clickVertex(wrong);
+            runner.expectTrue("a wrong click inside a follow-up is counted as a mistake",
+                              slipped.score().mistakes() == before + 1);
+        }
+    }
+}
+
 static void checkCampaignProgression(TestRunner& runner) {
     LevelManager campaign;
 
@@ -565,6 +778,7 @@ int main() {
     playEveryMission(runner, campaign);
     checkPlaybackControls(runner, campaign);
     checkInteractionRules(runner, campaign);
+    checkFollowUpQuestions(runner, campaign);
     checkCampaignProgression(runner);
 
     runner.finish();

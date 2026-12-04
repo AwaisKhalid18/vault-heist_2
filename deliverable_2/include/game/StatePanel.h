@@ -27,7 +27,7 @@ public:
               const AlgoStep* step, int stepIndex, int stepCount,
               const ScoreManager& score, const PanelFeedback& feedback,
               int playerProgress, int playerTarget, bool autoPlaying,
-              int representationMode);
+              int representationMode, const Question* question);
 
 private:
     float drawSectionTitle(sf::RenderTarget& window, Renderer& renderer,
@@ -38,6 +38,10 @@ private:
                        const AlgoStep& step, float y);
     float drawHeat(sf::RenderTarget& window, Renderer& renderer, const ScoreManager& score,
                    float y);
+    // The follow-up on screen, with a number beside each choice. Section 6.3's rule
+    // still holds here: the numbers are what identifies a choice, not a colour.
+    float drawQuestion(sf::RenderTarget& window, Renderer& renderer,
+                       const Question& question, float y);
 };
 
 } // namespace vh

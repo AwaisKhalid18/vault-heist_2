@@ -16,7 +16,7 @@ void CanvasOverlay::reset(const Graph& graph) {
 
 MissionSession::MissionSession()
     : active(0), tally(), playback(), marks(), message(), blank(),
-      finished(false), solved(false), earnedStars(0) {}
+      stage(0), answeredClicks(0), finished(false), solved(false), earnedStars(0) {}
 
 void MissionSession::begin(Level* level) {
     active = level;
@@ -41,6 +41,9 @@ void MissionSession::restart() {
 
     pickedVertices.clear();
     pickedEdges.clear();
+    pickedPath.clear();
+    stage = 0;
+    answeredClicks = 0;
 
     blank = AlgoStep();
     blank.vertexState.resize(level.graph.vertexCount(), VisState::UNUSED);
@@ -64,6 +67,8 @@ const AlgoStep& MissionSession::displayedStep() const {
 
 int MissionSession::progress() const {
     if (active == 0) { return 0; }
+    // Inside a follow-up, stage 0 is already banked; add what this stage has taken.
+    if (stage > 0) { return answeredClicks + pickedPath.size(); }
     int kind = active->interaction;
     if (kind == InteractionKind::VERTEX_SEQUENCE) { return pickedVertices.size(); }
     if (kind == InteractionKind::EDGE_SEQUENCE)   { return pickedEdges.size(); }
@@ -123,8 +128,118 @@ void MissionSession::finish(bool wasSolved) {
                                     active->reference.value);
 }
 
+const Question* MissionSession::activeQuestion() const {
+    if (active == 0 || stage <= 0 || stage > active->followUps.size()) { return 0; }
+    return &active->followUps.at(stage - 1);
+}
+
+std::string MissionSession::activePrompt() const {
+    if (active == 0) { return std::string(""); }
+    const Question* question = activeQuestion();
+    return (question != 0) ? question->prompt : active->question;
+}
+
+// A mission runs in stages: stage 0 is the interaction the level was built around, and
+// stages 1..n are its follow-ups. A mission with no follow-ups finishes the moment stage 0
+// is answered, which is what every mission but 1.1, 1.2 and 2.1 does.
+void MissionSession::advanceStage() {
+    if (active == 0) { return; }
+
+    // Bank what this stage cost, so the progress readout keeps counting upwards.
+    if (stage == 0) {
+        int kind = active->interaction;
+        if (kind == InteractionKind::VERTEX_SEQUENCE)    { answeredClicks = pickedVertices.size(); }
+        else if (kind == InteractionKind::EDGE_SEQUENCE) { answeredClicks = pickedEdges.size(); }
+        else if (kind == InteractionKind::VERTEX_SET)    { answeredClicks = pickedVertices.size(); }
+        else if (kind == InteractionKind::EDGE_SET)      { answeredClicks = pickedEdges.size(); }
+        else if (kind == InteractionKind::CRITICAL_SET)  {
+            answeredClicks = pickedVertices.size() + pickedEdges.size();
+        } else {
+            answeredClicks = active->graph.vertexCount();
+        }
+    } else {
+        const Question& done = active->followUps.at(stage - 1);
+        answeredClicks = answeredClicks
+                       + ((done.kind == Question::VERTEX_SEQUENCE) ? done.expectedOrder.size() : 1);
+    }
+
+    stage = stage + 1;
+    pickedPath.clear();
+
+    if (stage > active->followUps.size()) {
+        finish(true);
+        return;
+    }
+
+    // A follow-up starts from a clean canvas. The marks left by the stage before it answer
+    // a different question and would read as part of this one.
+    marks.reset(active->graph);
+    marks.edgeLabelMode = CanvasOverlay::LABEL_WEIGHT;
+
+    // A follow-up that recorded its own run plays that run; the rest keep the level's.
+    const Question& next = active->followUps.at(stage - 1);
+    playback.attach(next.hasTrace ? &next.trace : &active->referenceTrace);
+
+    message.kind = PanelFeedback::NEUTRAL;
+    message.text = active->followUps.at(stage - 1).prompt;
+}
+
+void MissionSession::answerChoice(int index) {
+    if (active == 0 || finished) { return; }
+    const Question* question = activeQuestion();
+    if (question == 0 || question->kind != Question::CHOICE) {
+        message.kind = PanelFeedback::NEUTRAL;
+        message.text = "There is nothing to pick here. " + activePrompt();
+        return;
+    }
+    if (index < 0 || index >= question->choices.size()) { return; }
+
+    if (index == question->answer) {
+        registerCorrect(question->explain);
+        advanceStage();
+        return;
+    }
+
+    // Wrong answers name the rule, never the right choice - the same promise the click
+    // interactions make.
+    tally.registerMistake(question->rule);
+    message.kind = PanelFeedback::BAD;
+    message.text = question->choices.at(index) + " is not it. " + question->rule;
+    if (tally.budgetExhausted()) { finish(false); }
+}
+
+void MissionSession::clickVertexInFollowUp(const Question& question, int vertex) {
+    const Graph& graph = active->graph;
+    if (question.kind != Question::VERTEX_SEQUENCE) {
+        message.kind = PanelFeedback::NEUTRAL;
+        message.text = "This one is answered with the number keys. " + question.prompt;
+        return;
+    }
+
+    int position = pickedPath.size();
+    if (position >= question.expectedOrder.size()) { return; }
+
+    if (vertex != question.expectedOrder.at(position)) {
+        tally.registerMistake(question.rule);
+        message.kind = PanelFeedback::BAD;
+        message.text = graph.labelOf(vertex) + " is not the one. " + question.rule;
+        if (tally.budgetExhausted()) { finish(false); }
+        return;
+    }
+
+    pickedPath.push(vertex);
+    marks.vertexMark[vertex] = 0;
+    marks.vertexOrder[vertex] = position;
+    registerCorrect(graph.labelOf(vertex) + " is step " + TextUtil::fromInt(position + 1) + ".");
+
+    if (pickedPath.size() == question.expectedOrder.size()) { advanceStage(); }
+}
+
 void MissionSession::clickVertex(int vertex) {
     if (active == 0 || finished) { return; }
+    const Question* question = activeQuestion();
+    if (question != 0) { clickVertexInFollowUp(*question, vertex); return; }
+
     Level& level = *active;
     const Graph& graph = level.graph;
 
@@ -171,7 +286,7 @@ void MissionSession::clickVertex(int vertex) {
         }
         registerCorrect(detail);
 
-        if (pickedVertices.size() == level.expectedVertexOrder.size()) { finish(true); }
+        if (pickedVertices.size() == level.expectedVertexOrder.size()) { advanceStage(); }
         return;
     }
 
@@ -208,6 +323,11 @@ void MissionSession::clickVertex(int vertex) {
 
 void MissionSession::clickEdge(int edge) {
     if (active == 0 || finished) { return; }
+    if (activeQuestion() != 0) {
+        message.kind = PanelFeedback::NEUTRAL;
+        message.text = activePrompt();
+        return;
+    }
     Level& level = *active;
     const Graph& graph = level.graph;
     const Edge& street = graph.edge(edge);
@@ -245,7 +365,7 @@ void MissionSession::clickEdge(int edge) {
                         + " joins two parts that were separate; tree cost so far "
                         + TextUtil::fromInt(runningTotal) + ".");
 
-        if (pickedEdges.size() == level.expectedEdgeOrder.size()) { finish(true); }
+        if (pickedEdges.size() == level.expectedEdgeOrder.size()) { advanceStage(); }
         return;
     }
 
@@ -323,7 +443,7 @@ void MissionSession::submit() {
                             "one street apart must be split.");
             return;
         }
-        finish(true);
+        advanceStage();
         return;
     }
 
@@ -345,7 +465,7 @@ void MissionSession::submit() {
     }
 
     if (verticesOk && edgesOk) {
-        finish(true);
+        advanceStage();
         return;
     }
 

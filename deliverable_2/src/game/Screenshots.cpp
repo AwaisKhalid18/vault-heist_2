@@ -64,6 +64,17 @@ int Screenshots::captureAll(const std::string& directory) {
     game.setRepresentation(2);
     capture(game, base + "06-level-1-1-edge-list.png", w, h);
 
+    // 3b. Mission 1.1's representation question, asked once the degrees are in.
+    {
+        game.openLevel(0);
+        const Level& level = game.session().level();
+        for (int i = 0; i < level.expectedVertexSet.size(); i = i + 1) {
+            game.session().clickVertex(level.expectedVertexSet.at(i));
+        }
+        game.session().submit();
+        capture(game, base + "20-level-1-1-neighbour-question.png", w, h);
+    }
+
     // 4. Mission 1.2, BFS, part way through both the algorithm and the player's answer.
     game.openLevel(1);
     for (int i = 0; i < 9; i = i + 1) { game.session().animation().step(); }
@@ -75,6 +86,44 @@ int Screenshots::captureAll(const std::string& directory) {
     }
     capture(game, base + "07-level-1-2-bfs-queue.png", w, h);
 
+    // 4b. The same mission after BFS is answered: the DFS follow-up, with its own stack.
+    //     Section 3 asks Mission 1.2 to visualise a queue or a stack; it shows both.
+    {
+        game.openLevel(1);
+        const Level& level = game.session().level();
+        for (int i = 0; i < level.expectedVertexOrder.size(); i = i + 1) {
+            game.session().clickVertex(level.expectedVertexOrder.at(i));
+        }
+        for (int i = 0; i < 7; i = i + 1) { game.session().animation().step(); }
+        const Question* q = game.session().activeQuestion();
+        if (q != 0 && q->kind == Question::VERTEX_SEQUENCE) {
+            for (int i = 0; i < 2 && i < q->expectedOrder.size(); i = i + 1) {
+                game.session().clickVertex(q->expectedOrder.at(i));
+            }
+        }
+        capture(game, base + "17-level-1-2-dfs-stack.png", w, h);
+    }
+
+    // 4c. The component and cycle questions, which is where connectedComponents and
+    //     detectUndirectedCycle reach the player rather than only the test suite.
+    // Replayed from the start, so the shot shows a clean run rather than one carrying
+    // the half-finished sequence the shot above was posed with.
+    {
+        game.openLevel(1);
+        const Level& level = game.session().level();
+        for (int i = 0; i < level.expectedVertexOrder.size(); i = i + 1) {
+            game.session().clickVertex(level.expectedVertexOrder.at(i));
+        }
+        const Question* q = game.session().activeQuestion();
+        while (q != 0 && q->kind != Question::CHOICE && !game.session().isFinished()) {
+            for (int i = 0; i < q->expectedOrder.size(); i = i + 1) {
+                game.session().clickVertex(q->expectedOrder.at(i));
+            }
+            q = game.session().activeQuestion();
+        }
+        capture(game, base + "18-level-1-2-components-question.png", w, h);
+    }
+
     // 5. Mission 2.1, Dijkstra, with the distance table filled in.
     game.openLevel(2);
     for (int i = 0; i < 16; i = i + 1) { game.session().animation().step(); }
@@ -85,6 +134,22 @@ int Screenshots::captureAll(const std::string& directory) {
         }
     }
     capture(game, base + "08-level-2-1-dijkstra.png", w, h);
+
+    // 5b. Dijkstra answered, and the player now has to produce the route itself.
+    {
+        game.openLevel(2);
+        const Level& level = game.session().level();
+        for (int i = 0; i < level.expectedVertexOrder.size(); i = i + 1) {
+            game.session().clickVertex(level.expectedVertexOrder.at(i));
+        }
+        const Question* q = game.session().activeQuestion();
+        if (q != 0 && q->kind == Question::VERTEX_SEQUENCE) {
+            for (int i = 0; i < 2 && i < q->expectedOrder.size(); i = i + 1) {
+                game.session().clickVertex(q->expectedOrder.at(i));
+            }
+        }
+        capture(game, base + "19-level-2-1-route-readback.png", w, h);
+    }
 
     // 6. Mission 2.2, Bellman-Ford, run to the end so the negative loop is on screen.
     game.openLevel(3);
