@@ -41,7 +41,12 @@ mingw32-make game SFML_DIR=/your/sfml
 ```
 
 The game links statically, so `build/vaultheist.exe` is one self-contained file with no
-DLLs to chase.
+DLLs to chase — it runs on a machine with no SFML installed.
+
+**The build is Windows-only.** `SFML_DIR` can be pointed anywhere, but static linking
+means the link line names `opengl32`, `gdi32`, `dwrite` and friends; a POSIX build would
+need that list replaced. The engine and mission test targets have no such dependency and
+build anywhere a C++17 compiler does.
 
 To look at the interface without playing it, every screen can be rendered straight to disk:
 
@@ -59,6 +64,7 @@ To look at the interface without playing it, every screen can be rendered straig
 | `LEFT` / `RIGHT` | walk back and forth through the recorded states |
 | Mouse click | select a district or a street, as the mission asks |
 | `ENTER` | submit, on the missions that ask for a whole set |
+| `1` – `4` | answer a follow-up question, where one is on screen |
 | `TAB` | Mission 1.1: switch between adjacency list, matrix and edge list |
 | `ESC` | back to the campaign map |
 
@@ -68,9 +74,9 @@ To look at the interface without playing it, every screen can be rendered straig
 
 | Level | Mission | Algorithm | What the player does |
 |---|---|---|---|
-| 1.1 | Map the City | adjacency list / matrix / edge list | reads degrees off whichever representation suits |
-| 1.2 | Scout the Districts | BFS | clicks districts in dequeue order |
-| 2.1 | Fastest Escape | Dijkstra | clicks districts in settle order |
+| 1.1 | Map the City | adjacency list / matrix / edge list | reads degrees off whichever representation suits, then answers a neighbour and a representation question |
+| 1.2 | Scout the Districts | BFS, DFS, components, cycle test | clicks the BFS order, then the DFS order, then counts the components and answers the cycle question |
+| 2.1 | Fastest Escape | Dijkstra | clicks districts in settle order, then reads the cheapest route back |
 | 2.2 | Toll Trap | Bellman–Ford | runs the passes, then names the negative loop |
 | 3.1 | Build the Tunnel | Kruskal + Union-Find | clicks streets in acceptance order |
 | 3.2 | Power the District | Prim | clicks the cheapest crossing street each time |
@@ -94,7 +100,7 @@ deliverable_2/
   src/main.cpp       entry point, and the --shots screenshot mode        (Ali)
   tests/game/        headless playthrough of all ten missions            (Ali)
   docs/              work division, engine notes, game notes, reports
-  docs/screens/      sixteen screens rendered from the game itself
+  docs/screens/      twenty screens rendered from the game itself
   Makefile
 ```
 
@@ -102,14 +108,15 @@ deliverable_2/
 
 | Document | What is in it |
 |---|---|
+| [`docs/REPORT.md`](docs/REPORT.md) | **the project report**: architecture, representation, algorithms, complexity, testing, limitations |
 | [`docs/WORK_DIVISION.md`](docs/WORK_DIVISION.md) | the two-partner split, the branch model, the contract between the layers |
 | [`docs/ENGINE.md`](docs/ENGINE.md) | graph representations, containers, the full complexity table, and the reasoning behind the awkward parts |
 | [`docs/GAME.md`](docs/GAME.md) | screens, controls, the six interaction shapes, heat and stars, visual conventions |
 | [`docs/TESTING.md`](docs/TESTING.md) | the Section 7 test matrix and what the validator re-checks |
 | [`docs/TEST_REPORT.txt`](docs/TEST_REPORT.txt) | generated: 30 cases, 183 checks, 0 failures |
 | [`docs/EXECUTION_EVIDENCE.txt`](docs/EXECUTION_EVIDENCE.txt) | generated: one complete execution per algorithm, Section 7.2 |
-| [`docs/MISSION_REPORT.txt`](docs/MISSION_REPORT.txt) | generated: 62 cases, 429 checks, 0 failures — all ten missions played through |
-| [`docs/screens/`](docs/screens/) | sixteen screens rendered straight from the game |
+| [`docs/MISSION_REPORT.txt`](docs/MISSION_REPORT.txt) | generated: 68 cases, 469 checks, 0 failures — all ten missions played through |
+| [`docs/screens/`](docs/screens/) | twenty screens rendered straight from the game |
 
 All three generated reports come straight out of the test binaries:
 
@@ -156,7 +163,7 @@ counting components after removal, a maximum flow by cutting. 30 cases, 183 chec
 missions to a win and to a loss. It checks that a perfect run clears the mission with three
 stars inside the heat budget, that wrong clicks are counted and the feedback names the rule
 without naming the answer, that sets stay editable until submitted, and that step / back /
-run / restart agree with each other. 62 cases, 429 checks.
+run / restart agree with each other. 68 cases, 469 checks.
 
 That second pass is not redundant. It found Mission 2.1 to be **unwinnable**: heat was
 being charged for the parent street of every district Dijkstra settles — the whole
@@ -164,7 +171,7 @@ shortest-path tree — against a budget sized for one route, so flawless play co
 a capacity of 20. The engine was correct, the validator was satisfied, and the mission could
 not be completed by anyone. Only playing it showed that.
 
-**The screens are looked at.** `--shots` renders all sixteen to PNG. This caught the
+**The screens are looked at.** `--shots` renders all twenty to PNG. This caught the
 adjacency matrix drawing its column headers in a proportional font, where the padding that
 aligns the table measured nothing and the header read `VaultMarket DocksBridge`.
 

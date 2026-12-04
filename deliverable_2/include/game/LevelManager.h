@@ -53,6 +53,41 @@ public:
     static constexpr int TWO_COLOUR      = 5;
 };
 
+
+// A follow-up question, asked once the main click interaction has been answered.
+//
+// Section 3 asks more of some missions than a single click shape can carry. Mission 1.2 is
+// not only a traversal: it must also let the player identify the connected components and
+// say whether the city contains a cycle. Mission 1.1 asks degree, neighbour and
+// representation questions, not one of the three. Rather than bend one interaction into
+// doing three jobs, a mission may end with a short list of follow-ups.
+//
+// Their answers are produced by the engine when the campaign is built, exactly like every
+// other reference answer here. Nothing in this file is a hand-written answer key, including
+// the distractors, which are derived from the same graph.
+class Question {
+public:
+    Question();
+
+    // Answered by pressing the number printed beside a choice.
+    static constexpr int CHOICE          = 0;
+    // Answered by clicking districts on the canvas, in order.
+    static constexpr int VERTEX_SEQUENCE = 1;
+
+    int kind;
+    std::string prompt;
+    DynArray<std::string> choices;  // CHOICE only
+    int answer;                     // CHOICE: index into choices
+    IntArray expectedOrder;         // VERTEX_SEQUENCE only
+    // Section 3 asks Mission 1.2 to visualise a queue OR a stack. The queue belongs to
+    // BFS, which the level already plays; the stack belongs to DFS, so the DFS follow-up
+    // carries its own recorded run and the state panel shows the stack while it is up.
+    bool hasTrace;
+    AlgoTrace trace;
+    std::string explain;            // shown with the reference answer when the mission ends
+    std::string rule;               // the reminder given when the answer is wrong
+};
+
 class Level {
 public:
     Level();
@@ -87,6 +122,9 @@ public:
     IntArray expectedColour;
     int heatCapacity;
 
+    // Extra questions asked after the main interaction is answered. Usually empty.
+    DynArray<Question> followUps;
+
     // How many clicks a full answer takes, for the progress readout.
     int targetCount() const;
 };
@@ -111,6 +149,13 @@ public:
 private:
     void buildCampaign();
     void computeReference(Level& level);
+
+    // Section 3 asks Missions 1.1 and 1.2 for more than their click interaction carries,
+    // and Mission 2.1 for the route itself rather than only the settle order. Each of
+    // these runs the engine again and turns its output into a question.
+    static void buildReadingFollowUps(Level& level);      // 1.1 neighbour, representation
+    static void buildScoutingFollowUps(Level& level);     // 1.2 DFS, components, cycle
+    static void buildRouteFollowUp(Level& level);         // 2.1 reconstruct the route
 
     DynArray<Level> levels;
     IntArray stars;

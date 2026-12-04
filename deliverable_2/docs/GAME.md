@@ -73,14 +73,15 @@ the answer without showing the algorithm.
 
 ## The six interaction shapes
 
-Ten missions, six shapes. Each mission uses the one that matches the decision its algorithm
-actually makes.
+Ten missions, seven shapes. Each mission uses the one that matches the decision its
+algorithm actually makes, and three of them add follow-up questions on top (see below).
 
 | Shape | Missions | The player does |
 |---|---|---|
 | Vertex sequence | 1.2, 2.1, 4.1 | clicks districts in the order the algorithm settles them |
 | Edge sequence | 3.1, 3.2 | clicks streets in the order the algorithm accepts them |
 | Vertex set | 1.1, 2.2 | clicks a set of districts, then submits |
+| Choice | 1.1, 1.2 | presses the number beside an answer, in a follow-up |
 | Edge set | 5.2 | clicks a set of streets, then submits |
 | Critical set | 5.1 | clicks both districts and streets, then submits |
 | Two-colour | 4.2 | clicks a district to flip it between the two crews |
@@ -89,6 +90,46 @@ Set answers are editable: clicking something again takes it back. An honest mist
 assembling a set is not the same as a wrong answer, so only submitting can cost a mistake.
 A submitted set is wrong in both directions — missing items and extra items are counted and
 reported separately, because under-selecting and over-selecting are different errors.
+
+## When one question is not enough
+
+Three missions ask for more than a single click interaction can carry, so they run in
+stages: the level's own interaction first, then a short list of follow-ups. The canvas
+heading says which stage the player is on, and the state panel prints the question with a
+number beside each choice.
+
+| Mission | Stage 1 | Then |
+|---|---|---|
+| 1.1 Map the City | click every district of degree 3 or more | a neighbour question, then a representation question |
+| 1.2 Scout the Districts | click the BFS order | click the **DFS** order, then the component count, then whether a cycle exists |
+| 2.1 Fastest Escape | click Dijkstra's settle order | click the cheapest **route** itself, in order |
+
+This exists because the missions were quietly under-delivering. Section 3 asks Mission 1.2
+for a traversal, the connected components and a cycle test; it asked only for BFS. The
+level's own subtitle listed four ideas and tested one. Worse, `GraphAlgorithms::dfs`,
+`connectedComponents` and `detectUndirectedCycle` were written, tested and documented — and
+never called by the game at all. A reviewer reading the engine would have found all three;
+a player would have met none of them.
+
+Two consequences worth stating:
+
+**The city in Mission 1.2 is now deliberately in two pieces.** Depot and Pier are joined to
+each other and to nothing else. A connected city would make "how many components?" a
+question with only one possible answer, which teaches nothing. It also makes the sharper
+point that a traversal answers *reachability*, not *connectivity*: BFS from the Vault
+reaches seven of the nine districts and is right to stop there.
+
+**The DFS follow-up carries its own recorded run.** Section 3 asks this mission to visualise
+a queue *or* a stack; it now shows both, because the follow-up attaches the DFS trace and
+the state panel renders the stack from it. Had the follow-up replayed the BFS trace it would
+have been decoration, so a test asserts the two orders genuinely differ.
+
+Follow-up answers are produced by the engine when the campaign is built, like every other
+reference answer here — including the wrong choices, which are derived from the same graph
+(`V x V`, `2E`, `V + E`, `E`). Nothing in the level file is a hand-written answer key. A
+wrong answer costs a mistake and restates the rule; a test checks that no rule reminder
+contains the correct choice, since one that did would hand the mission over on a wrong
+guess.
 
 ## Feedback names the rule, never the answer
 
@@ -204,7 +245,7 @@ The report is generated the same way as the engine's:
 mingw32-make evidence      # writes docs/MISSION_REPORT.txt alongside the engine reports
 ```
 
-Current result: **62 cases, 429 checks, 0 failures.**
+Current result: **68 cases, 469 checks, 0 failures.**
 
 This target, like the engine's, builds **with no SFML include path at all**. That it links
 is itself a check: it proves no mission rule has drifted back into a file that draws.
@@ -220,7 +261,7 @@ The interface can also be inspected without a person at the keyboard:
 Every screen renders to an `sf::RenderTexture` and is written out as a PNG — the menu, the
 campaign map in two progress states, each interaction shape mid-algorithm, the state panel
 showing a queue, a distance table and residual capacities, all three representations of
-Mission 1.1, the legend, the instructions, and both result screens. Sixteen images, in
+Mission 1.1, the legend, the instructions, and both result screens. Twenty images, in
 `docs/screens/`. The adjacency-matrix alignment bug above was found this way and in no
 other.
 
@@ -232,6 +273,8 @@ other.
   is bound to it.
 - The window is a fixed 1280 × 800 and does not reflow. The ten graphs are laid out for
   exactly that canvas.
-- Mission 1.2 asks the player for the BFS order only. The component count and the presence
-  of a cycle are computed by the engine and shown, but are not themselves clickable
-  questions.
+- Missions 4.1 and 4.2 present only their successful cases: a DAG that can be ordered and
+  a crew that can be split. Section 3 allows either the success or the failure case, and
+  the engine handles both - a directed cycle makes Kahn return fewer than V jobs, and an
+  odd cycle makes the two-colouring fail - but the player never meets a city where that
+  happens. The test suite does.

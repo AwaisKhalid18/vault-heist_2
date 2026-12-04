@@ -125,6 +125,16 @@ void Game::handleKey(sf::Keyboard::Key key) {
     if (key == sf::Keyboard::Key::R)         { playback.toggleRun(); }               // Run
     if (key == sf::Keyboard::Key::Backspace) { mission.restart(); }                  // Restart
     if (key == sf::Keyboard::Key::Enter)     { mission.submit(); afterPlayerAction(); }
+
+    // Follow-up questions are answered with the number printed beside each choice.
+    if (mission.activeQuestion() != 0) {
+        int pick = -1;
+        if (key == sf::Keyboard::Key::Num1) { pick = 0; }
+        if (key == sf::Keyboard::Key::Num2) { pick = 1; }
+        if (key == sf::Keyboard::Key::Num3) { pick = 2; }
+        if (key == sf::Keyboard::Key::Num4) { pick = 3; }
+        if (pick >= 0) { mission.answerChoice(pick); afterPlayerAction(); }
+    }
     if (key == sf::Keyboard::Key::Left)      { playback.stop(); playback.back(); }
     if (key == sf::Keyboard::Key::Right)     { playback.stop(); playback.step(); }
     if (key == sf::Keyboard::Key::Tab) {
