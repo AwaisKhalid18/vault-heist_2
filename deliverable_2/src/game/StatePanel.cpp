@@ -121,6 +121,42 @@ float StatePanel::drawFrontier(sf::RenderTarget& window, Renderer& renderer,
     return cursorY + 34.0f;
 }
 
+float StatePanel::drawQuestion(sf::RenderTarget& window, Renderer& renderer,
+                               const Question& question, float y) {
+    float left = Theme::panelLeft() + 16.0f;
+    float width = Theme::panelWidth() - 32.0f;
+
+    y = drawSectionTitle(window, renderer, "QUESTION", y);
+    y = renderer.drawWrapped(window, question.prompt, left, y, width, 13u,
+                             Theme::textPrimary());
+    y = y + 6.0f;
+
+    if (question.kind != Question::CHOICE) {
+        renderer.drawText(window, "Answer by clicking districts on the map, in order.",
+                          left, y, 12u, Theme::textMuted());
+        return y + 24.0f;
+    }
+
+    for (int i = 0; i < question.choices.size(); i = i + 1) {
+        sf::RectangleShape box(sf::Vector2f(width, 26.0f));
+        box.setPosition(sf::Vector2f(left, y - 2.0f));
+        box.setFillColor(sf::Color(30, 34, 44));
+        box.setOutlineColor(Theme::panelEdge());
+        box.setOutlineThickness(1.0f);
+        window.draw(box);
+
+        // The number is the answer key the player types, so it is drawn, never implied.
+        renderer.drawMono(window, TextUtil::fromInt(i + 1) + " )", left + 8.0f, y + 3.0f,
+                          13u, Theme::accent());
+        renderer.drawText(window, question.choices.at(i), left + 42.0f, y + 3.0f, 13u,
+                          Theme::textPrimary());
+        y = y + 30.0f;
+    }
+    renderer.drawText(window, "press the number of your answer", left, y + 2.0f, 12u,
+                      Theme::textMuted());
+    return y + 24.0f;
+}
+
 float StatePanel::drawHeat(sf::RenderTarget& window, Renderer& renderer,
                            const ScoreManager& score, float y) {
     std::string title = score.isRouteLevel() ? "HEAT (travel cost + mistakes)"
@@ -156,7 +192,7 @@ void StatePanel::draw(sf::RenderTarget& window, Renderer& renderer, const Level&
                       const AlgoStep* step, int stepIndex, int stepCount,
                       const ScoreManager& score, const PanelFeedback& feedback,
                       int playerProgress, int playerTarget, bool autoPlaying,
-                      int representationMode) {
+                      int representationMode, const Question* question) {
     sf::RectangleShape panel(sf::Vector2f(Theme::panelWidth(), 756.0f));
     panel.setPosition(sf::Vector2f(Theme::panelLeft(), 32.0f));
     panel.setFillColor(Theme::panelFill());
@@ -176,6 +212,8 @@ void StatePanel::draw(sf::RenderTarget& window, Renderer& renderer, const Level&
     y = renderer.drawWrapped(window, level.briefing, left, y, width, 13u,
                              Theme::textPrimary());
     y = y + 10.0f;
+
+    if (question != 0) { y = drawQuestion(window, renderer, *question, y); }
 
     // Mission 1.1 shows the three representations here instead of an algorithm trace,
     // because comparing them is the mission.

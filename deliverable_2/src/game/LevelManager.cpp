@@ -1,8 +1,13 @@
 #include "game/LevelManager.h"
 #include "core/GraphAlgorithms.h"
+#include "core/TextUtil.h"
 #include <cmath>
 
 namespace vh {
+
+Question::Question()
+    : kind(Question::CHOICE), prompt(""), answer(0), hasTrace(false), explain(""),
+      rule("") {}
 
 Level::Level()
     : code(""), actName(""), name(""), concepts(""), briefing(""), method(""), question(""),
@@ -11,14 +16,21 @@ Level::Level()
       heatCapacity(3) {}
 
 int Level::targetCount() const {
-    if (interaction == InteractionKind::VERTEX_SEQUENCE) { return expectedVertexOrder.size(); }
-    if (interaction == InteractionKind::EDGE_SEQUENCE)   { return expectedEdgeOrder.size(); }
-    if (interaction == InteractionKind::VERTEX_SET)      { return expectedVertexSet.size(); }
-    if (interaction == InteractionKind::EDGE_SET)        { return expectedEdgeSet.size(); }
-    if (interaction == InteractionKind::CRITICAL_SET) {
-        return expectedVertexSet.size() + expectedEdgeSet.size();
+    int total = graph.vertexCount();   // TWO_COLOUR: every district has to be placed
+    if (interaction == InteractionKind::VERTEX_SEQUENCE)   { total = expectedVertexOrder.size(); }
+    else if (interaction == InteractionKind::EDGE_SEQUENCE){ total = expectedEdgeOrder.size(); }
+    else if (interaction == InteractionKind::VERTEX_SET)   { total = expectedVertexSet.size(); }
+    else if (interaction == InteractionKind::EDGE_SET)     { total = expectedEdgeSet.size(); }
+    else if (interaction == InteractionKind::CRITICAL_SET) {
+        total = expectedVertexSet.size() + expectedEdgeSet.size();
     }
-    return graph.vertexCount();
+
+    // A follow-up costs one answer, or one click per district when it is a sequence.
+    for (int i = 0; i < followUps.size(); i = i + 1) {
+        const Question& q = followUps.at(i);
+        total = total + ((q.kind == Question::VERTEX_SEQUENCE) ? q.expectedOrder.size() : 1);
+    }
+    return total;
 }
 
 LevelManager::LevelManager() {
@@ -99,6 +111,214 @@ void LevelManager::computeReference(Level& level) {
     } else {
         level.heatCapacity = level.mistakeBudget * level.mistakePenalty;
     }
+
+    // Section 3 asks three of these missions for more than one idea. Their extra
+    // questions are built here, from this level's own graph and from fresh engine
+    // runs, so a question cannot drift away from the city it is asked about.
+    if (level.code == "1.1")      { buildReadingFollowUps(level); }
+    else if (level.code == "1.2") { buildScoutingFollowUps(level); }
+    else if (level.code == "2.1") { buildRouteFollowUp(level); }
+}
+
+// --- follow-up question construction ----------------------------------------------------
+//
+// Every value below comes out of the graph or out of an engine run. The distractors are
+// derived too, so a question cannot quietly disagree with the city it is asked about.
+
+// The correct choice is rotated into a slot that depends on the graph, so it is not always
+// first, and is in the same place on every run.
+static void buildNumericChoices(Question& question, const IntArray& values, int correctValue,
+                                int rotateBy) {
+    IntArray unique;
+    for (int i = 0; i < values.size(); i = i + 1) {
+        if (!unique.contains(values.at(i))) { unique.push(values.at(i)); }
+    }
+    int n = unique.size();
+    if (n == 0) { return; }
+    int shift = ((rotateBy % n) + n) % n;
+    for (int i = 0; i < n; i = i + 1) {
+        int value = unique.at((i + shift) % n);
+        question.choices.push(TextUtil::fromInt(value));
+        if (value == correctValue) { question.answer = i; }
+    }
+}
+
+static void buildLabelChoices(Question& question, const Graph& graph, int correctVertex,
+                              const IntArray& distractors, int rotateBy) {
+    IntArray pool;
+    pool.push(correctVertex);
+    for (int i = 0; i < distractors.size() && pool.size() < 4; i = i + 1) {
+        if (!pool.contains(distractors.at(i))) { pool.push(distractors.at(i)); }
+    }
+    int n = pool.size();
+    if (n == 0) { return; }
+    int shift = ((rotateBy % n) + n) % n;
+    for (int i = 0; i < n; i = i + 1) {
+        int v = pool.at((i + shift) % n);
+        question.choices.push(graph.labelOf(v));
+        if (v == correctVertex) { question.answer = i; }
+    }
+}
+
+static void neighboursOf(const Graph& graph, int v, IntArray& out) {
+    const IntArray& leaving = graph.outgoing(v);
+    for (int i = 0; i < leaving.size(); i = i + 1) {
+        int n = graph.other(leaving.at(i), v);
+        if (n != v && !out.contains(n)) { out.push(n); }
+    }
+}
+
+// Mission 1.1 - Section 3 asks for degree, neighbour and representation questions. The
+// click interaction covers degree; these two cover the rest.
+void LevelManager::buildReadingFollowUps(Level& level) {
+    const Graph& g = level.graph;
+    if (g.vertexCount() < 4) { return; }
+
+    int hub = 0;
+    for (int v = 1; v < g.vertexCount(); v = v + 1) {
+        if (g.degree(v) > g.degree(hub)) { hub = v; }
+    }
+
+    IntArray neighbours;
+    neighboursOf(g, hub, neighbours);
+    IntArray strangers;
+    for (int v = 0; v < g.vertexCount(); v = v + 1) {
+        if (v != hub && !neighbours.contains(v)) { strangers.push(v); }
+    }
+
+    if (neighbours.size() > 0 && strangers.size() >= 2) {
+        Question q;
+        q.kind = Question::CHOICE;
+        q.prompt = "Read a neighbour off the map: which of these districts has a street "
+                   "straight to " + g.labelOf(hub) + "?";
+        buildLabelChoices(q, g, neighbours.at(0), strangers, g.vertexCount());
+        q.rule = "A district's neighbours are exactly the entries in its adjacency-list row, "
+                 "and the 1s in its matrix row.";
+        q.explain = g.labelOf(hub) + " has " + TextUtil::fromInt(neighbours.size())
+                  + " neighbours, and " + g.labelOf(neighbours.at(0)) + " is one of them.";
+        level.followUps.push(q);
+    }
+
+    {
+        int v = g.vertexCount();
+        int e = g.edgeCount();
+        Question q;
+        q.kind = Question::CHOICE;
+        q.prompt = "The adjacency matrix keeps one cell for every ordered pair of districts. "
+                   "How many cells is that for this city?";
+        IntArray values;
+        values.push(v * v);
+        values.push(2 * e);
+        values.push(v + e);
+        values.push(e);
+        buildNumericChoices(q, values, v * v, e);
+        q.rule = "The matrix is V by V whether the streets exist or not.";
+        q.explain = "The matrix holds V x V = " + TextUtil::fromInt(v * v)
+                  + " cells for " + TextUtil::fromInt(e) + " streets. The adjacency list "
+                    "costs O(V + E) and the edge list O(E) - the same city, three very "
+                    "different amounts of memory.";
+        level.followUps.push(q);
+    }
+}
+
+// Mission 1.2 - Section 3 asks this mission for a traversal, the connected components and a
+// cycle test. BFS is the click interaction; DFS, the component count and the cycle question
+// are asked here, each answered by the engine entry point of the same name.
+void LevelManager::buildScoutingFollowUps(Level& level) {
+    const Graph& g = level.graph;
+
+    {
+        AlgoTrace scratch;
+        AlgoResult depth = GraphAlgorithms::dfs(g, level.source, scratch);
+        if (depth.order.size() >= 2) {
+            Question q;
+            q.kind = Question::VERTEX_SEQUENCE;
+            q.expectedOrder = depth.order;
+            q.hasTrace = true;
+            q.trace = scratch;
+            q.prompt = "Same city, same start, different rule. Click the districts in the "
+                       "order DEPTH-first search visits them.";
+            q.rule = "DFS takes the district pushed most recently onto the stack; BFS takes "
+                     "the one that has waited on the queue longest.";
+            q.explain = "DFS follows one street as far as it goes before trying another, so "
+                        "it leaves the same Vault and arrives in a different order.";
+            level.followUps.push(q);
+        }
+    }
+
+    {
+        AlgoTrace scratch;
+        AlgoResult comps = GraphAlgorithms::connectedComponents(g, scratch);
+        Question q;
+        q.kind = Question::CHOICE;
+        q.prompt = "A sweep from the Vault reaches everything the thief can drive to. How "
+                   "many separate groups of districts does the whole city split into?";
+        IntArray values;
+        values.push(comps.componentCount);
+        values.push(1);
+        values.push(comps.componentCount + 1);
+        values.push(g.vertexCount());
+        buildNumericChoices(q, values, comps.componentCount, g.edgeCount());
+        q.rule = "Each component is one sweep: restart the search at any district not yet "
+                 "visited, and count how many restarts it takes.";
+        q.explain = "The city has " + TextUtil::fromInt(comps.componentCount)
+                  + " connected component(s). Anything outside the Vault's component cannot "
+                    "be reached by road at all, whatever the search.";
+        level.followUps.push(q);
+    }
+
+    {
+        AlgoTrace scratch;
+        AlgoResult cyc = GraphAlgorithms::detectUndirectedCycle(g, scratch);
+        Question q;
+        q.kind = Question::CHOICE;
+        q.prompt = "Is there a round trip in this city - a route that leaves a district and "
+                   "returns to it without driving any street twice?";
+        q.choices.push("Yes");
+        q.choices.push("No");
+        q.answer = cyc.hasCycle ? 0 : 1;
+        q.rule = "A search finds a cycle when it meets an already-visited district by a "
+                 "street other than the one it arrived on.";
+        q.explain = cyc.hasCycle
+                  ? "Yes. The search reaches a district it has already seen by a second "
+                    "street, which closes a loop."
+                  : "No. Every street leads somewhere new, so the city is a forest.";
+        level.followUps.push(q);
+    }
+}
+
+// Mission 2.1 - the settle order shows Dijkstra deciding; the route is what the thief
+// actually drives, and reading it back off the parent links is the other half of the
+// algorithm.
+void LevelManager::buildRouteFollowUp(Level& level) {
+    const Graph& g = level.graph;
+    if (level.target < 0 || level.target == level.source) { return; }
+    if (level.reference.parent.size() != g.vertexCount()) { return; }
+
+    IntArray route;
+    int cursor = level.target;
+    int guard = 0;
+    while (cursor != level.source) {
+        route.push(cursor);
+        cursor = level.reference.parent.at(cursor);
+        guard = guard + 1;
+        if (cursor < 0 || guard > g.vertexCount()) { return; }
+    }
+    route.push(level.source);
+    route.reverse();
+
+    Question q;
+    q.kind = Question::VERTEX_SEQUENCE;
+    q.expectedOrder = route;
+    q.prompt = "Now drive it. Click the districts of the cheapest route from "
+             + g.labelOf(level.source) + " to " + g.labelOf(level.target) + ", in order.";
+    q.rule = "Walk the parent links back from the destination: each one names the street the "
+             "route arrived by.";
+    q.explain = "The cheapest route costs "
+              + TextUtil::fromDistance(level.reference.value, Graph::infinity())
+              + ". Dijkstra settles districts by distance; the route itself is read back "
+                "afterwards from the parent links it left behind.";
+    level.followUps.push(q);
 }
 
 void LevelManager::buildCampaign() {
@@ -154,8 +374,17 @@ void LevelManager::buildCampaign() {
     }
 
     // --- 1.2 Scout the Districts -------------------------------------------------------
-    // BFS from the Vault. The graph carries a cycle (Vault-Market-Rail-Docks-Vault), so the
-    // panel can also report cycle presence and the component count honestly.
+    // BFS from the Vault, then DFS, then the component count, then the cycle question -
+    // the four things Section 3 asks of this mission.
+    //
+    // The city is deliberately in two pieces. Depot and Pier are joined to each other and
+    // to nothing else, so no search starting at the Vault can reach them. A one-component
+    // city would make "how many components" a question with only one possible answer, and
+    // would teach the player nothing about why the count is worth computing. It also makes
+    // the point that BFS answers reachability, not connectivity: the traversal stops at the
+    // edge of its own component and is right to.
+    //
+    // Vault-Market-Rail-Docks-Vault is a cycle, so the cycle question has a real answer too.
     {
         Level& lv = levels[1];
         lv.code = "1.2";
@@ -185,6 +414,8 @@ void LevelManager::buildCampaign() {
         g.addVertex("Tower",   620, 260);
         g.addVertex("Yard",    640, 580);
         g.addVertex("Airfield", 760, 420);
+        g.addVertex("Depot",    230, 715);
+        g.addVertex("Pier",     450, 715);
         g.addUndirectedEdge(0, 1, 1);
         g.addUndirectedEdge(0, 2, 1);
         g.addUndirectedEdge(1, 3, 1);
@@ -192,6 +423,7 @@ void LevelManager::buildCampaign() {
         g.addUndirectedEdge(3, 4, 1);
         g.addUndirectedEdge(4, 5, 1);
         g.addUndirectedEdge(5, 6, 1);
+        g.addUndirectedEdge(7, 8, 1);   // Depot - Pier, cut off from the rest of the city
     }
 
     // ===================================================================================

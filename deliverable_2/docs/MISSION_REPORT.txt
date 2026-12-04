@@ -27,7 +27,7 @@
     note      : Mission 1.1 compares representations and runs no algorithm
 
 [2] Mission 1.2 Scout the Districts carries the content the specification asks for
-    input     : V=7 E=7
+    input     : V=9 E=8
     expected  : has a mission briefing = true
     actual    : has a mission briefing = true   [PASS]
     expected  : has a stated concept = true
@@ -282,7 +282,7 @@
     actual    : 2.2 still detects its negative cycle = true   [PASS]
 
 [12] Mission 1.1 Map the City - played perfectly
-    input     : the reference answer, clicked back in: 3 action(s)
+    input     : the reference answer, clicked back in: 5 action(s)
     expected  : the mission ends = true
     actual    : the mission ends = true   [PASS]
     expected  : it is solved = true
@@ -327,7 +327,7 @@
     actual    : a restarted mission can be solved = true   [PASS]
 
 [15] Mission 1.2 Scout the Districts - played perfectly
-    input     : the reference answer, clicked back in: 7 action(s)
+    input     : the reference answer, clicked back in: 16 action(s)
     expected  : the mission ends = true
     actual    : the mission ends = true   [PASS]
     expected  : it is solved = true
@@ -372,7 +372,7 @@
     actual    : a restarted mission can be solved = true   [PASS]
 
 [18] Mission 2.1 Fastest Escape - played perfectly
-    input     : the reference answer, clicked back in: 7 action(s)
+    input     : the reference answer, clicked back in: 11 action(s)
     expected  : the mission ends = true
     actual    : the mission ends = true   [PASS]
     expected  : it is solved = true
@@ -1011,7 +1011,105 @@
     expected  : no mistakes were added = 0
     actual    : no mistakes were added = 0   [PASS]
 
-[60] The campaign opens with Act 1 and nothing else
+[60] Act 1 reaches DFS, the component count and the cycle test
+    input     : Mission 1.2 Scout the Districts
+    expected  : Mission 1.2 asks more than the BFS order = true
+    actual    : Mission 1.2 asks more than the BFS order = true   [PASS]
+    expected  : a depth-first run is recorded, so the panel can show its stack = true
+    actual    : a depth-first run is recorded, so the panel can show its stack = true   [PASS]
+    expected  : the player is asked how many components there are = true
+    actual    : the player is asked how many components there are = true   [PASS]
+    expected  : the player is asked whether a cycle exists = true
+    actual    : the player is asked whether a cycle exists = true   [PASS]
+    expected  : the city really is in two pieces = 2
+    actual    : the city really is in two pieces = 2   [PASS]
+    expected  : a sweep from the Vault cannot reach the whole city, which is the point of counting components = true
+    actual    : a sweep from the Vault cannot reach the whole city, which is the point of counting components = true   [PASS]
+    expected  : DFS genuinely visits in a different order from BFS = true
+    actual    : DFS genuinely visits in a different order from BFS = true   [PASS]
+
+[61] Mission 1.1 asks a neighbour and a representation question
+    input     : Mission 1.1 Map the City
+    expected  : the degree question is not the only one = true
+    actual    : the degree question is not the only one = true   [PASS]
+    expected  : the matrix question's answer really is V x V = true
+    actual    : the matrix question's answer really is V x V = true   [PASS]
+
+[62] Mission 2.1 asks for the route itself
+    input     : Mission 2.1 Fastest Escape
+    expected  : a follow-up exists = true
+    actual    : a follow-up exists = true   [PASS]
+    expected  : the route runs from the Vault to the Airfield along real streets = true
+    actual    : the route runs from the Vault to the Airfield along real streets = true   [PASS]
+
+[63] Mission 1.1 follow-ups are answerable and never leak the answer
+    input     : 2 follow-up question(s)
+    expected  : every follow-up has a prompt, a rule and a usable answer = true
+    actual    : every follow-up has a prompt, a rule and a usable answer = true   [PASS]
+    expected  : no rule reminder contains the correct choice = true
+    actual    : no rule reminder contains the correct choice = true   [PASS]
+    expected  : answering the main interaction does not end the mission yet = false
+    actual    : answering the main interaction does not end the mission yet = false   [PASS]
+    expected  : a follow-up is now on screen = true
+    actual    : a follow-up is now on screen = true   [PASS]
+    expected  : the prompt changes to the follow-up's = true
+    actual    : the prompt changes to the follow-up's = true   [PASS]
+    expected  : answering every follow-up ends the mission = true
+    actual    : answering every follow-up ends the mission = true   [PASS]
+    expected  : and it is solved = true
+    actual    : and it is solved = true   [PASS]
+    expected  : with three stars = 3
+    actual    : with three stars = 3   [PASS]
+    expected  : a wrong choice is counted as a mistake = true
+    actual    : a wrong choice is counted as a mistake = true   [PASS]
+    expected  : and the question is still the one to answer = true
+    actual    : and the question is still the one to answer = true   [PASS]
+    expected  : and the feedback does not name the right choice = true
+    actual    : and the feedback does not name the right choice = true   [PASS]
+
+[64] Mission 1.2 follow-ups are answerable and never leak the answer
+    input     : 3 follow-up question(s)
+    expected  : every follow-up has a prompt, a rule and a usable answer = true
+    actual    : every follow-up has a prompt, a rule and a usable answer = true   [PASS]
+    expected  : no rule reminder contains the correct choice = true
+    actual    : no rule reminder contains the correct choice = true   [PASS]
+    expected  : answering the main interaction does not end the mission yet = false
+    actual    : answering the main interaction does not end the mission yet = false   [PASS]
+    expected  : a follow-up is now on screen = true
+    actual    : a follow-up is now on screen = true   [PASS]
+    expected  : the prompt changes to the follow-up's = true
+    actual    : the prompt changes to the follow-up's = true   [PASS]
+    expected  : answering every follow-up ends the mission = true
+    actual    : answering every follow-up ends the mission = true   [PASS]
+    expected  : and it is solved = true
+    actual    : and it is solved = true   [PASS]
+    expected  : with three stars = 3
+    actual    : with three stars = 3   [PASS]
+    expected  : a wrong click inside a follow-up is counted as a mistake = true
+    actual    : a wrong click inside a follow-up is counted as a mistake = true   [PASS]
+
+[65] Mission 2.1 follow-ups are answerable and never leak the answer
+    input     : 1 follow-up question(s)
+    expected  : every follow-up has a prompt, a rule and a usable answer = true
+    actual    : every follow-up has a prompt, a rule and a usable answer = true   [PASS]
+    expected  : no rule reminder contains the correct choice = true
+    actual    : no rule reminder contains the correct choice = true   [PASS]
+    expected  : answering the main interaction does not end the mission yet = false
+    actual    : answering the main interaction does not end the mission yet = false   [PASS]
+    expected  : a follow-up is now on screen = true
+    actual    : a follow-up is now on screen = true   [PASS]
+    expected  : the prompt changes to the follow-up's = true
+    actual    : the prompt changes to the follow-up's = true   [PASS]
+    expected  : answering every follow-up ends the mission = true
+    actual    : answering every follow-up ends the mission = true   [PASS]
+    expected  : and it is solved = true
+    actual    : and it is solved = true   [PASS]
+    expected  : with three stars = 3
+    actual    : with three stars = 3   [PASS]
+    expected  : a wrong click inside a follow-up is counted as a mistake = true
+    actual    : a wrong click inside a follow-up is counted as a mistake = true   [PASS]
+
+[66] The campaign opens with Act 1 and nothing else
     input     : a fresh campaign, no missions cleared
     expected  : 1.1 is open = true
     actual    : 1.1 is open = true   [PASS]
@@ -1024,7 +1122,7 @@
     expected  : missions cleared = 0
     actual    : missions cleared = 0   [PASS]
 
-[61] Clearing every mission in turn opens the whole campaign
+[67] Clearing every mission in turn opens the whole campaign
     input     : each mission played perfectly, in order
     expected  : every mission was open by the time it was reached = true
     actual    : every mission was open by the time it was reached = true   [PASS]
@@ -1033,7 +1131,7 @@
     expected  : missions cleared = 10
     actual    : missions cleared = 10   [PASS]
 
-[62] A better score replaces a worse one, and a worse one does not
+[68] A better score replaces a worse one, and a worse one does not
     input     : recording 1 star then 3, then 1 again, on mission 1.1
     expected  : after one star = 1
     actual    : after one star = 1   [PASS]
@@ -1043,7 +1141,7 @@
     actual    : a later worse run does not take it away = 3   [PASS]
 
 =========================================================
-  cases   : 62, failed 0
-  checks  : 429, failed 0
+  cases   : 68, failed 0
+  checks  : 469, failed 0
   result  : ALL TESTS PASSED
 =========================================================

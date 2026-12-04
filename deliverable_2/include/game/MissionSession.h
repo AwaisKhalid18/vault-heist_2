@@ -37,6 +37,8 @@ public:
     void clickVertex(int vertex);
     void clickEdge(int edge);
     void submit();
+    // Answers the follow-up on screen. index is 0-based; the UI prints it as 1-based.
+    void answerChoice(int index);
 
     // --- what happened ----------------------------------------------------------------
     bool hasLevel() const { return active != 0; }
@@ -45,6 +47,17 @@ public:
     int stars() const { return earnedStars; }
     int progress() const;
     int targetCount() const { return active == 0 ? 0 : active->targetCount(); }
+
+    // --- follow-up questions ----------------------------------------------------------
+    // A mission runs in stages: stage 0 is the click interaction the level was built
+    // around, and stages 1..n are its follow-ups. Missions with no follow-ups finish at
+    // the end of stage 0, exactly as before.
+    int stageIndex() const { return stage; }
+    int stageCount() const { return active == 0 ? 1 : 1 + active->followUps.size(); }
+    bool inFollowUp() const { return stage > 0; }
+    const Question* activeQuestion() const;
+    // The prompt sitting above the canvas right now: the level's own, or the follow-up's.
+    std::string activePrompt() const;
 
     const Level& level() const { return *active; }
     const ScoreManager& score() const { return tally; }
@@ -67,6 +80,9 @@ private:
     void registerCorrect(const std::string& detail);
     void registerWrong(const std::string& why);
     void finish(bool wasSolved);
+    // Moves to the next follow-up, or finishes the mission when none is left.
+    void advanceStage();
+    void clickVertexInFollowUp(const Question& question, int vertex);
 
     static bool sameSet(const IntArray& picked, const IntArray& expected, int& missing,
                         int& extra);
@@ -80,6 +96,10 @@ private:
 
     IntArray pickedVertices; // in click order
     IntArray pickedEdges;
+    IntArray pickedPath;     // clicks made inside a VERTEX_SEQUENCE follow-up
+
+    int stage;               // 0 = the level's own interaction, 1..n = its follow-ups
+    int answeredClicks;      // clicks already banked by finished stages, for the readout
 
     bool finished;
     bool solved;

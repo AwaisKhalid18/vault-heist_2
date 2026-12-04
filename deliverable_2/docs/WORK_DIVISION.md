@@ -66,8 +66,8 @@ through `GraphAlgorithms`, `AlgoTrace` and `Validator`; never reimplements an al
 | Level Controller | `include/game/MissionSession.h`, `src/game/MissionSession.cpp` | Every mission rule: what a click means, when it is a mistake, the feedback line, win and loss. No SFML, so it is testable without a window |
 | Screens | `include/game/Game.h`, `src/game/Game.cpp`, `src/game/GameScreens.cpp`, `src/main.cpp` | Main menu, campaign map, level screen, result view, instructions; Run / Step / Restart; window, keyboard and mouse |
 | (theme) | `include/game/Theme.h`, `include/game/CanvasOverlay.h` | Section 6.3 colour / line-style / badge table; the overlay record the renderer draws from |
-| (testing) | `tests/game/MissionTests.cpp` | Plays all ten missions headless: 62 cases, 429 checks |
-| (evidence) | `include/game/Screenshots.h`, `src/game/Screenshots.cpp` | `--shots` mode: renders all sixteen screens to PNG for Section 7.2 evidence |
+| (testing) | `tests/game/MissionTests.cpp` | Plays all ten missions headless: 68 cases, 469 checks |
+| (evidence) | `include/game/Screenshots.h`, `src/game/Screenshots.cpp` | `--shots` mode: renders all twenty screens to PNG for Section 7.2 evidence |
 
 **Deliverables covered:** Section 2 (heat, scoring), Section 3 (ten missions), Section 6
 (screens, controls, visual conventions), Section 4.2 rows LevelManager / Renderer /
@@ -122,7 +122,7 @@ The seam is checked mechanically rather than trusted. Two test targets exist, an
 
 ```sh
 mingw32-make run-tests           # Awais: 30 cases, 183 checks  — the engine
-mingw32-make run-mission-tests   # Ali:   62 cases, 429 checks  — the ten missions
+mingw32-make run-mission-tests   # Ali:   68 cases, 469 checks  — the ten missions
 ```
 
 The engine target compiling without SFML shows no algorithm has learned about drawing. The
