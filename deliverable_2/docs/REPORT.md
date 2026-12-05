@@ -262,8 +262,10 @@ quietly become a replay of the answer before it.
   but the player never meets a city where that happens. The test suite does.
 - **Progress is not saved.** Stars live in memory, so closing the window resets the campaign.
   Nothing in the specification asks for a save file.
-- **The window is a fixed 1280 × 800** and does not reflow; the ten graphs are laid out for
-  exactly that canvas.
+- **The layout is a fixed 1280 × 800 and does not reflow.** The window is full HD: an
+  `sf::View` maps the layout onto 1920 × 1080 real pixels, so the picture is drawn at that
+  resolution, but the ten graphs are still laid out for exactly that canvas and nothing
+  rearranges itself when the window is resized.
 - **Run has one speed** (0.55 s per state). `AnimationController::setInterval` exists, but no
   key is bound to it.
 - **The build is Windows-only.** `SFML_DIR` is overridable, but the link line names

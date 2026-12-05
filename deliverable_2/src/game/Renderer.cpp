@@ -48,17 +48,26 @@ bool Renderer::loadFont() {
     return fontReady;
 }
 
+// Every piece of text in the game goes through one of the four helpers below, which is why
+// the oversampling trick only has to be written four times. The face is asked for glyphs at
+// size * k, the sf::Text is then scaled by 1 / k, and the result lands on exactly the layout
+// coordinate it was asked for - but rasterised at three times the detail, so the view's
+// magnification to full HD has something to downsample rather than something to stretch.
+// Measurements come back in oversampled units, so they are divided out here.
 float Renderer::textWidth(const std::string& text, unsigned int size) {
     if (!fontReady) { return 0.0f; }
-    sf::Text probe(typeface, text, size);
-    return probe.getLocalBounds().size.x;
+    float k = Theme::textOversample();
+    sf::Text probe(typeface, text, (unsigned int)((float)size * k));
+    return probe.getLocalBounds().size.x / k;
 }
 
 void Renderer::drawText(sf::RenderTarget& window, const std::string& text, float x, float y,
                         unsigned int size, sf::Color colour) {
     if (!fontReady) { return; }
-    sf::Text label(typeface, text, size);
+    float k = Theme::textOversample();
+    sf::Text label(typeface, text, (unsigned int)((float)size * k));
     label.setFillColor(colour);
+    label.setScale(sf::Vector2f(1.0f / k, 1.0f / k));
     label.setPosition(sf::Vector2f(x, y));
     window.draw(label);
 }
@@ -66,8 +75,10 @@ void Renderer::drawText(sf::RenderTarget& window, const std::string& text, float
 void Renderer::drawMono(sf::RenderTarget& window, const std::string& text, float x, float y,
                         unsigned int size, sf::Color colour) {
     if (!monoReady) { drawText(window, text, x, y, size, colour); return; }
-    sf::Text label(monoTypeface, text, size);
+    float k = Theme::textOversample();
+    sf::Text label(monoTypeface, text, (unsigned int)((float)size * k));
     label.setFillColor(colour);
+    label.setScale(sf::Vector2f(1.0f / k, 1.0f / k));
     label.setPosition(sf::Vector2f(x, y));
     window.draw(label);
 }
@@ -75,10 +86,13 @@ void Renderer::drawMono(sf::RenderTarget& window, const std::string& text, float
 void Renderer::drawTextCentred(sf::RenderTarget& window, const std::string& text,
                                float centreX, float y, unsigned int size, sf::Color colour) {
     if (!fontReady) { return; }
-    sf::Text label(typeface, text, size);
+    float k = Theme::textOversample();
+    sf::Text label(typeface, text, (unsigned int)((float)size * k));
     label.setFillColor(colour);
     sf::FloatRect bounds = label.getLocalBounds();
-    label.setPosition(sf::Vector2f(centreX - bounds.size.x / 2.0f - bounds.position.x, y));
+    label.setScale(sf::Vector2f(1.0f / k, 1.0f / k));
+    label.setPosition(
+        sf::Vector2f(centreX - (bounds.size.x / 2.0f + bounds.position.x) / k, y));
     window.draw(label);
 }
 
@@ -240,7 +254,7 @@ int Renderer::edgeAt(const Graph& graph, sf::Vector2f point) {
 void Renderer::ensureLightTexture() {
     if (lightReady) { return; }
 
-    const unsigned int size = 256u;
+    const unsigned int size = 512u;
     sf::Image image(sf::Vector2u(size, size), sf::Color(255, 255, 255, 0));
 
     float centre = (float)size * 0.5f;
@@ -273,9 +287,9 @@ void Renderer::drawSoftLight(sf::RenderTarget& window, sf::Vector2f centre, floa
     ensureLightTexture();
     if (!lightReady) { return; }
 
-    float scale = radius / 128.0f;
+    float scale = radius / 256.0f;
     sf::Sprite pool(lightTexture);
-    pool.setOrigin(sf::Vector2f(128.0f, 128.0f));
+    pool.setOrigin(sf::Vector2f(256.0f, 256.0f));
     pool.setScale(sf::Vector2f(scale, scale));
     pool.setPosition(centre);
     pool.setColor(Theme::withAlpha(colour, strength));
@@ -302,7 +316,9 @@ void Renderer::drawRoundedRect(sf::RenderTarget& window, sf::Vector2f position,
         return;
     }
 
-    const int perCorner = 6;
+    // Ten points per corner rather than six. At six the arc is visibly a chamfer
+    // once the picture is magnified to full HD; at ten it reads as a curve.
+    const int perCorner = 10;
     sf::ConvexShape shape;
     shape.setPointCount(perCorner * 4);
 
@@ -341,21 +357,26 @@ void Renderer::drawRoundedRect(sf::RenderTarget& window, sf::Vector2f position,
 // so the backdrop moves, but two runs of the game move identically and a screenshot taken
 // today can be compared with one taken last week.
 void Renderer::drawBackdrop(sf::RenderTarget& window) {
-    float width = (float)Theme::windowWidth();
-    float height = (float)Theme::windowHeight();
+    const float left   = Theme::stageLeft();
+    const float width  = Theme::stageWidth();
+    const float right  = left + width;
+    const float height = Theme::layoutHeight();
 
     // --- 1. the base gradient ----------------------------------------------------------
-    const int bands = 64;
-    float bandHeight = height / (float)bands;
-    for (int i = 0; i < bands; i = i + 1) {
-        float t = (float)i / (float)(bands - 1);
-        sf::RectangleShape band(sf::Vector2f(width, bandHeight + 1.0f));
-        band.setPosition(sf::Vector2f(0.0f, (float)i * bandHeight));
-        band.setFillColor(Theme::mix(Theme::backdropTop(), Theme::backdropBottom(), t));
-        window.draw(band);
+    // One quad with a colour at each corner, interpolated by the hardware. Stacking sixty-
+    // four flat rectangles also makes a gradient, and that is how this started, but across
+    // eight hundred units the steps are countable once the whole picture is magnified to
+    // full HD. A quad has no steps in it at all, and costs one draw instead of sixty-four.
+    {
+        sf::VertexArray sky(sf::PrimitiveType::TriangleStrip, 4);
+        sky[0].position = sf::Vector2f(left,  0.0f);   sky[0].color = Theme::backdropTop();
+        sky[1].position = sf::Vector2f(right, 0.0f);   sky[1].color = Theme::backdropTop();
+        sky[2].position = sf::Vector2f(left,  height); sky[2].color = Theme::backdropBottom();
+        sky[3].position = sf::Vector2f(right, height); sky[3].color = Theme::backdropBottom();
+        window.draw(sky);
     }
 
-    // --- 2. pools of light, drifting -----------------------------------------------------
+    // --- 2. pools of light, drifting ----------------------------------------------------
     // Three of them, on circular paths of different sizes and periods, so the pattern they
     // make together never quite repeats inside a sitting.
     drawSoftLight(window,
@@ -373,40 +394,70 @@ void Renderer::drawBackdrop(sf::RenderTarget& window) {
                   540.0f, sf::Color(226, 132, 44),
                   0.26f + 0.10f * Theme::pulse(now, 0.071f));
 
-    // --- 3. the fire along the bottom -----------------------------------------------------
-    // Layered bands, each flickering on two sine waves whose periods do not divide into one
-    // another. One wave reads as a pulse; two read as a flame.
-    const int fireBands = 26;
-    for (int i = 0; i < fireBands; i = i + 1) {
-        float up = (float)i / (float)fireBands;
-        float flicker = 0.62f
-                      + 0.24f * std::sin(now * 2.7f + (float)i * 0.45f)
-                      + 0.14f * std::sin(now * 6.1f + (float)i * 1.13f);
-        float alpha = 0.055f * (1.0f - up) * (1.0f - up) * flicker;
-        float bandTop = height - up * 260.0f;
+    // --- 3. the fire along the bottom ---------------------------------------------------
+    // Three layers of flame, each a single triangle strip across the stage. The lower edge
+    // sits on the bottom of the screen and is hot and opaque; the upper edge is transparent
+    // and rides on three sine waves whose wavelengths do not divide into one another, so the
+    // ridge reshapes as it travels instead of sliding along unchanged. Flat horizontal bands
+    // - which is what this was - read as a glow. A moving ridge reads as fire.
+    const int columns = 72;
+    for (int layer = 0; layer < 3; layer = layer + 1) {
+        float reach = 150.0f + (float)layer * 66.0f;
+        float speed = 0.85f + (float)layer * 0.34f;
+        float alpha = 0.17f - 0.045f * (float)layer;
 
-        sf::RectangleShape glow(sf::Vector2f(width, 260.0f * (1.0f - up) + 8.0f));
-        glow.setPosition(sf::Vector2f(0.0f, bandTop));
-        glow.setFillColor(Theme::withAlpha(Theme::mix(sf::Color(236, 118, 36),
-                                                      sf::Color(246, 186, 72), up), alpha));
-        window.draw(glow);
+        sf::VertexArray flame(sf::PrimitiveType::TriangleStrip,
+                              (std::size_t)(columns + 1) * 2);
+        for (int i = 0; i <= columns; i = i + 1) {
+            float x = left + width * (float)i / (float)columns;
+            float ridge = 0.56f
+                        + 0.26f * std::sin(x * 0.0131f + now * speed * 1.7f + (float)layer)
+                        + 0.14f * std::sin(x * 0.0372f - now * speed * 2.6f)
+                        + 0.09f * std::sin(x * 0.0719f + now * speed * 4.3f);
+            float top = height - reach * ridge;
+
+            std::size_t k = (std::size_t)i * 2;
+            flame[k].position     = sf::Vector2f(x, top);
+            flame[k].color        = Theme::withAlpha(sf::Color(252, 202, 104), 0.0f);
+            flame[k + 1].position = sf::Vector2f(x, height);
+            flame[k + 1].color    = Theme::withAlpha(sf::Color(234, 104, 32), alpha);
+        }
+        window.draw(flame);
     }
 
-    // --- 4. embers ------------------------------------------------------------------------
+    // A flicker over the whole flame, on two unrelated periods. One wave is a pulse; two
+    // stop the eye finding the beat.
+    {
+        float flicker = 0.34f
+                      + 0.13f * std::sin(now * 2.7f)
+                      + 0.08f * std::sin(now * 6.1f);
+        sf::VertexArray heat(sf::PrimitiveType::TriangleStrip, 4);
+        heat[0].position = sf::Vector2f(left,  height - 300.0f);
+        heat[1].position = sf::Vector2f(right, height - 300.0f);
+        heat[2].position = sf::Vector2f(left,  height);
+        heat[3].position = sf::Vector2f(right, height);
+        heat[0].color = Theme::withAlpha(sf::Color(236, 118, 36), 0.0f);
+        heat[1].color = heat[0].color;
+        heat[2].color = Theme::withAlpha(sf::Color(236, 118, 36), 0.10f * flicker);
+        heat[3].color = heat[2].color;
+        window.draw(heat);
+    }
+
+    // --- 4. embers ----------------------------------------------------------------------
     // Each rises at its own speed, sways on its own sine, and burns out towards the top.
     // The larger ones carry a halo; giving every ember one costs several hundred draws a
     // frame and looks worse, because nothing stands out when everything glows.
-    const int emberCount = 74;
+    const int emberCount = 92;
     for (int i = 0; i < emberCount; i = i + 1) {
-        float lane = std::fmod((float)i * 97.137f, 1.0f);
+        float lane   = std::fmod((float)i * 97.137f, 1.0f);
         float offset = std::fmod((float)i * 41.731f, 1.0f);
-        float speed = 14.0f + std::fmod((float)i * 13.7f, 30.0f);
-        float life = std::fmod(offset + now * speed / (height + 160.0f), 1.0f);
+        float speed  = 14.0f + std::fmod((float)i * 13.7f, 30.0f);
+        float life   = std::fmod(offset + now * speed / (height + 160.0f), 1.0f);
 
         float y = height + 60.0f - life * (height + 160.0f);
         float sway = 26.0f * std::sin(now * (0.5f + std::fmod((float)i * 0.37f, 0.8f))
                                       + (float)i * 1.7f);
-        float x = lane * width + sway;
+        float x = left + lane * width + sway;
 
         // Bright and hot low down, fading to nothing as it climbs.
         float heat = 1.0f - life;
@@ -423,56 +474,54 @@ void Renderer::drawBackdrop(sf::RenderTarget& window) {
         }
 
         sf::CircleShape spark(size);
+        spark.setPointCount(16);
         spark.setOrigin(sf::Vector2f(size, size));
         spark.setPosition(sf::Vector2f(x, y));
         spark.setFillColor(Theme::withAlpha(colour, alpha));
         window.draw(spark);
     }
 
-    // --- 5. a faint map grid, scrolling very slowly ---------------------------------------
+    // --- 5. a faint map grid, scrolling very slowly --------------------------------------
     // Street blocks seen from above. Almost invisible on purpose: it gives the backdrop a
     // sense of scale without competing with the graph drawn on top of it.
     float drift = std::fmod(now * 5.0f, 80.0f);
-    for (int i = -1; i * 80.0f < width + 80.0f; i = i + 1) {
+    for (float x = left - 80.0f + drift; x < right + 80.0f; x = x + 80.0f) {
         sf::RectangleShape line(sf::Vector2f(1.0f, height));
-        line.setPosition(sf::Vector2f((float)i * 80.0f + drift, 0.0f));
+        line.setPosition(sf::Vector2f(x, 0.0f));
         line.setFillColor(Theme::withAlpha(sf::Color(120, 150, 200), 0.022f));
         window.draw(line);
     }
-    for (int i = 0; i * 80.0f < height; i = i + 1) {
+    for (float y = 0.0f; y < height; y = y + 80.0f) {
         sf::RectangleShape line(sf::Vector2f(width, 1.0f));
-        line.setPosition(sf::Vector2f(0.0f, (float)i * 80.0f));
+        line.setPosition(sf::Vector2f(left, y));
         line.setFillColor(Theme::withAlpha(sf::Color(120, 150, 200), 0.018f));
         window.draw(line);
     }
 
-    // --- 6. vignette -----------------------------------------------------------------------
-    const int steps = 26;
-    for (int i = 0; i < steps; i = i + 1) {
-        float thickness = 5.0f;
-        float remaining = 1.0f - (float)i / (float)steps;
-        float alpha = 0.15f * remaining * remaining;
-        sf::Color shade = Theme::withAlpha(sf::Color(0, 0, 0), alpha);
+    // --- 6. vignette ---------------------------------------------------------------------
+    // Four gradient strips, transparent on the inside edge and dark on the outside, so the
+    // corners - where two strips overlap - come out darkest, which is what a vignette wants.
+    // This was twenty-six stacked rectangles per side and the steps showed.
+    {
+        const float depth = 190.0f;
+        const sf::Color clear = sf::Color(0, 0, 0, 0);
+        const sf::Color dark  = sf::Color(0, 0, 0, 122);
 
-        sf::RectangleShape top(sf::Vector2f(width, thickness));
-        top.setPosition(sf::Vector2f(0.0f, (float)i * thickness));
-        top.setFillColor(shade);
-        window.draw(top);
+        float ox[4][2] = { { left, right }, { left, right }, { left, left }, { right, right } };
+        float oy[4][2] = { { 0.0f, 0.0f }, { height, height }, { 0.0f, height }, { 0.0f, height } };
+        float ix[4][2] = { { left, right }, { left, right },
+                           { left + depth, left + depth }, { right - depth, right - depth } };
+        float iy[4][2] = { { depth, depth }, { height - depth, height - depth },
+                           { 0.0f, height }, { 0.0f, height } };
 
-        sf::RectangleShape bottom(sf::Vector2f(width, thickness));
-        bottom.setPosition(sf::Vector2f(0.0f, height - (float)(i + 1) * thickness));
-        bottom.setFillColor(shade);
-        window.draw(bottom);
-
-        sf::RectangleShape left(sf::Vector2f(thickness, height));
-        left.setPosition(sf::Vector2f((float)i * thickness, 0.0f));
-        left.setFillColor(shade);
-        window.draw(left);
-
-        sf::RectangleShape right(sf::Vector2f(thickness, height));
-        right.setPosition(sf::Vector2f(width - (float)(i + 1) * thickness, 0.0f));
-        right.setFillColor(shade);
-        window.draw(right);
+        for (int side = 0; side < 4; side = side + 1) {
+            sf::VertexArray edge(sf::PrimitiveType::TriangleStrip, 4);
+            edge[0].position = sf::Vector2f(ox[side][0], oy[side][0]); edge[0].color = dark;
+            edge[1].position = sf::Vector2f(ox[side][1], oy[side][1]); edge[1].color = dark;
+            edge[2].position = sf::Vector2f(ix[side][0], iy[side][0]); edge[2].color = clear;
+            edge[3].position = sf::Vector2f(ix[side][1], iy[side][1]); edge[3].color = clear;
+            window.draw(edge);
+        }
     }
 }
 
@@ -637,6 +686,7 @@ void Renderer::drawGraph(sf::RenderTarget& window, const Graph& graph, const Alg
         }
 
         sf::CircleShape disc(radius + grow);
+        disc.setPointCount(72);
         disc.setOrigin(sf::Vector2f(radius + grow, radius + grow));
         disc.setPosition(sf::Vector2f(vertex.x, vertex.y));
         disc.setFillColor(sf::Color(24, 29, 40));
@@ -649,6 +699,7 @@ void Renderer::drawGraph(sf::RenderTarget& window, const Graph& graph, const Alg
         if (mark >= 0) {
             float ringRadius = radius + 5.0f + 0.9f * Theme::pulse(now, 0.4f);
             sf::CircleShape ring(ringRadius);
+            ring.setPointCount(72);
             ring.setOrigin(sf::Vector2f(ringRadius, ringRadius));
             ring.setPosition(sf::Vector2f(vertex.x, vertex.y));
             ring.setFillColor(sf::Color::Transparent);
