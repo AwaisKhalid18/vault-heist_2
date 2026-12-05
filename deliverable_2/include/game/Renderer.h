@@ -49,6 +49,17 @@ public:
     void drawGlowAt(sf::RenderTarget& window, sf::Vector2f centre, float radius,
                     sf::Color colour, float strength);
 
+    // A wide, very soft pool of light. Same idea as drawGlowAt but with many more, much
+    // fainter rings, which is what makes it read as light in the air rather than a disc.
+    void drawSoftLight(sf::RenderTarget& window, sf::Vector2f centre, float radius,
+                       sf::Color colour, float strength);
+
+    // SFML has no rounded rectangle, so one is built from a convex outline with arcs at
+    // the corners. Every panel in the game goes through this, which is most of why the
+    // interface stopped looking like a debug view.
+    void drawRoundedRect(sf::RenderTarget& window, sf::Vector2f position, sf::Vector2f size,
+                         float radius, sf::Color fill, sf::Color outline, float thickness);
+
     void drawCanvasFrame(sf::RenderTarget& window, const std::string& heading,
                          const std::string& prompt);
 
@@ -89,6 +100,15 @@ public:
 private:
     void drawArrowHead(sf::RenderTarget& window, sf::Vector2f from, sf::Vector2f to,
                        sf::Color colour, float size);
+
+    // One 256x256 image of a soft radial falloff, built once and then stretched and
+    // tinted wherever light is needed. Stacking filled circles also works, but a pool
+    // 400 pixels across needs about forty of them before the rings stop showing, and at
+    // three pools and seventy embers that is a great deal of overdraw for every frame.
+    // One textured sprite is smoother and costs a single draw.
+    void ensureLightTexture();
+    sf::Texture lightTexture;
+    bool lightReady;
 
     sf::Font typeface;
     sf::Font monoTypeface;

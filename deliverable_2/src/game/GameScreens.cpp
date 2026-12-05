@@ -68,13 +68,18 @@ void Game::drawMap(sf::RenderTarget& window) {
         bool selected = (i == mapIndex);
         int stars = campaign.starsFor(i);
 
-        sf::RectangleShape card(sf::Vector2f(480.0f, 92.0f));
-        card.setPosition(sf::Vector2f(x, y));
-        card.setFillColor(unlocked ? sf::Color(26, 31, 42) : sf::Color(20, 22, 28));
-        card.setOutlineColor(selected ? Theme::accent()
-                                      : (unlocked ? Theme::panelEdge() : sf::Color(34, 36, 42)));
-        card.setOutlineThickness(selected ? 2.5f : 1.0f);
-        window.draw(card);
+        // The selected mission lifts towards the player and breathes; a locked one sits
+        // flat and dark. Shape and movement carry the state, not only the border colour.
+        // The lift is sideways only. Growing the card vertically pushed it over the act
+        // heading printed just below the row, which is a label the player needs.
+        float lift = selected ? (5.0f + 2.0f * Theme::pulse(elapsed, 0.5f)) : 0.0f;
+        renderer->drawCard(window, sf::Vector2f(x - lift, y),
+                           sf::Vector2f(480.0f + lift * 2.0f, 92.0f),
+                           unlocked ? Theme::panelRaised() : sf::Color(17, 19, 26, 236),
+                           selected ? Theme::accent()
+                                    : (unlocked ? Theme::panelEdge() : sf::Color(32, 35, 43)),
+                           selected ? 2.5f : 1.0f,
+                           selected ? (0.65f + 0.35f * Theme::pulse(elapsed, 0.5f)) : 0.0f);
 
         sf::Color titleColour = unlocked ? Theme::textPrimary() : sf::Color(84, 88, 98);
         renderer->drawText(window, level.code + "   " + level.name, x + 16.0f, y + 12.0f, 19u,
@@ -151,12 +156,14 @@ void Game::drawResult(sf::RenderTarget& window) {
     if (!mission.hasLevel()) { return; }
     const Level& level = mission.level();
 
-    sf::RectangleShape sheet(sf::Vector2f(900.0f, 650.0f));
-    sheet.setPosition(sf::Vector2f(190.0f, 80.0f));
-    sheet.setFillColor(Theme::panelFill());
-    sheet.setOutlineColor(lastSolved ? Theme::good() : Theme::danger());
-    sheet.setOutlineThickness(2.0f);
-    window.draw(sheet);
+    // The sheet slides up into place rather than appearing, and its border glows in the
+    // colour of the outcome.
+    float rise = (1.0f - Theme::easeOut(resultShown / 0.35f)) * 26.0f;
+    sf::Color outcome = lastSolved ? Theme::good() : Theme::danger();
+    renderer->drawCard(window, sf::Vector2f(190.0f, 80.0f + rise),
+                       sf::Vector2f(900.0f, 650.0f),
+                       sf::Color(18, 22, 31, 243), outcome, 2.0f,
+                       0.5f + 0.3f * Theme::pulse(elapsed, 0.3f));
 
     renderer->drawTextCentred(window, lastSolved ? "MISSION CLEARED" : "MISSION FAILED",
                              640.0f, 110.0f, 34u,
