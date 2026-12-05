@@ -193,16 +193,19 @@ void StatePanel::draw(sf::RenderTarget& window, Renderer& renderer, const Level&
                       const ScoreManager& score, const PanelFeedback& feedback,
                       int playerProgress, int playerTarget, bool autoPlaying,
                       int representationMode, const Question* question) {
-    sf::RectangleShape panel(sf::Vector2f(Theme::panelWidth(), 756.0f));
-    panel.setPosition(sf::Vector2f(Theme::panelLeft(), 32.0f));
-    panel.setFillColor(Theme::panelFill());
-    panel.setOutlineColor(Theme::panelEdge());
-    panel.setOutlineThickness(1.0f);
-    window.draw(panel);
+    renderer.drawCard(window, sf::Vector2f(Theme::panelLeft(), 32.0f),
+                      sf::Vector2f(Theme::panelWidth(), 756.0f),
+                      sf::Color(18, 22, 31, 236), Theme::panelEdge(), 1.0f, 0.0f);
 
     float left = Theme::panelLeft() + 16.0f;
     float width = Theme::panelWidth() - 32.0f;
     float y = 44.0f;
+
+    // A short gold bar in the margin, level with the mission title.
+    sf::RectangleShape tab(sf::Vector2f(3.0f, 22.0f));
+    tab.setPosition(sf::Vector2f(Theme::panelLeft() + 7.0f, y + 2.0f));
+    tab.setFillColor(Theme::accent());
+    window.draw(tab);
 
     renderer.drawText(window, level.code + "  " + level.name, left, y, 20u, Theme::accent());
     y = y + 28.0f;

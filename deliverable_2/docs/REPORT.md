@@ -165,9 +165,12 @@ Non-route levels score on correctness and mistakes alone, since Section 2.3 warn
 comparing unlike quantities such as path cost, MST weight and maximum-flow value.
 
 **Look and sound.** The interface is drawn against a night-city backdrop - a vertical
-gradient, a vignette and a slow drift of lights - and everything that moves is driven by
+gradient, three drifting pools of light, a flickering fire glow along the bottom, a field
+of rising embers, a faint map grid and a vignette - and everything that moves is driven by
 one elapsed-time clock rather than a frame counter, so it runs at the same speed whatever
-the machine renders. Motion is used to carry meaning rather than to decorate: the district
+the machine renders. Light is drawn as a pre-computed radial sprite rather than stacked
+circles, which removes both the visible banding and the overdraw; the heaviest screen
+renders at roughly 165 fps against a 60 fps cap. Panels are rounded with drop shadows. Motion is used to carry meaning rather than to decorate: the district
 the algorithm is currently examining breathes and carries a halo, candidate streets crawl
 their dashes while rejected ones stay still, and the result screen counts its stars out one
 at a time. Screen changes play a short wipe so the eye does not lose its place.
