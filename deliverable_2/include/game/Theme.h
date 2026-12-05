@@ -74,24 +74,40 @@ public:
     static float vertexRadius() { return 23.0f; }
 
     // --- palette ----------------------------------------------------------------------
-    // Deeper and cooler than a flat grey. The backdrop is a gradient between these two,
-    // so the canvas sits in a pool of light and the corners fall away - a night-time city
-    // seen from above, which is what the game is about.
-    static sf::Color backdropTop()    { return sf::Color(21, 26, 38); }
-    static sf::Color backdropBottom() { return sf::Color(7, 9, 14); }
-    static sf::Color background()   { return sf::Color(11, 13, 19); }
-    // Not quite opaque. The backdrop drifts and burns behind every panel, and at full
-    // opacity none of that reaches the eye once the two big cards are up - the game looks
-    // static even while it is moving. A few percent of transparency lets the light pass
-    // through without touching the contrast the text needs.
-    static sf::Color panelFill()    { return sf::Color(18, 22, 31, 234); }
-    static sf::Color panelRaised()  { return sf::Color(26, 31, 43, 238); }
-    static sf::Color panelEdge()    { return sf::Color(47, 56, 76); }
-    static sf::Color textPrimary()  { return sf::Color(233, 238, 247); }
-    static sf::Color textMuted()    { return sf::Color(142, 154, 175); }
-    static sf::Color accent()       { return sf::Color(243, 186, 78); }   // the gold
-    static sf::Color danger()       { return sf::Color(248, 113, 113); }
-    static sf::Color good()         { return sf::Color(74, 222, 128); }
+    // One palette, used by every screen. The world is a criminal underground operations
+    // terminal: near-black panels lit by a cold cyan, with warm gold held back for the
+    // things the player earns and for the one district the algorithm is touching.
+    //
+    // The discipline that matters here is restraint. Cyan on everything is a screensaver,
+    // not an interface; cyan on the few things that need the eye is what makes those
+    // things read. So the surfaces are desaturated near-black, the borders are a dim
+    // slate, and the saturated colours appear only where they carry meaning.
+    static sf::Color backdropTop()    { return sf::Color(13, 20, 32); }   // #0D1420
+    static sf::Color backdropBottom() { return sf::Color(8, 11, 18); }    // #080B12
+    static sf::Color background()     { return sf::Color(8, 11, 18); }    // #080B12
+
+    // Not quite opaque. The network behind the panels drifts and pulses, and at full
+    // opacity none of it reaches the eye once the two big cards are up - the game looks
+    // static even while it is moving. A few percent of transparency lets it through
+    // without touching the contrast the text needs.
+    static sf::Color panelFill()    { return sf::Color(17, 28, 42, 236); }   // #111C2A
+    static sf::Color panelRaised()  { return sf::Color(23, 38, 56, 240); }   // #172638
+    static sf::Color panelEdge()    { return sf::Color(38, 55, 74); }        // #26374A
+    static sf::Color textPrimary()  { return sf::Color(232, 240, 248); }     // #E8F0F8
+    static sf::Color textMuted()    { return sf::Color(137, 152, 170); }     // #8998AA
+
+    // The accent is cyan: headings, selection, the live edge of a panel. Gold is no
+    // longer the interface colour, because it is needed elsewhere - see below.
+    static sf::Color accent()       { return sf::Color(0, 217, 255); }       // #00D9FF
+    static sf::Color electric()     { return sf::Color(54, 139, 255); }      // #368BFF
+    static sf::Color purple()       { return sf::Color(146, 92, 255); }      // #925CFF
+
+    // Gold means earned or live: stars, mission scores, and the single district the
+    // algorithm is examining. Keeping it out of the general interface is what lets it
+    // mean something when it appears.
+    static sf::Color gold()         { return sf::Color(255, 200, 87); }      // #FFC857
+    static sf::Color danger()       { return sf::Color(255, 77, 90); }       // #FF4D5A
+    static sf::Color good()         { return sf::Color(53, 208, 127); }      // #35D07F
 
     // --- animation helpers ------------------------------------------------------------
     // Movement in this interface is always driven by elapsed time rather than by a frame
@@ -142,13 +158,16 @@ public:
     // Visited / processed : muted teal
     // Accepted            : green
     // Rejected            : red
+    //
+    // These meanings are fixed across every algorithm in the game and never reassigned.
+    // The hues moved with the rest of the palette, but which state owns which hue did not.
     static sf::Color stateColour(int visState) {
-        if (visState == VisState::CURRENT)  { return sf::Color(243, 186, 78); }
-        if (visState == VisState::FRONTIER) { return sf::Color(96, 165, 250); }
-        if (visState == VisState::VISITED)  { return sf::Color(45, 212, 191); }
-        if (visState == VisState::ACCEPTED) { return sf::Color(74, 222, 128); }
-        if (visState == VisState::REJECTED) { return sf::Color(248, 113, 113); }
-        return sf::Color(104, 113, 133);
+        if (visState == VisState::CURRENT)  { return gold(); }                   // #FFC857
+        if (visState == VisState::FRONTIER) { return electric(); }               // #368BFF
+        if (visState == VisState::VISITED)  { return sf::Color(53, 182, 196); }  // muted teal
+        if (visState == VisState::ACCEPTED) { return good(); }                   // #35D07F
+        if (visState == VisState::REJECTED) { return danger(); }                 // #FF4D5A
+        return sf::Color(92, 107, 126);                                          // neutral grey
     }
 
     // The second cue, part one: a line style. 0 = solid, 1 = dashed, 2 = dotted.
