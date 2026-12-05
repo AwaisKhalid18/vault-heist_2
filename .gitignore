@@ -7,7 +7,11 @@ obj/
 *.d
 
 # Editor / OS
-.vscode/
+# Editor settings stay out of the repository - except the C/C++ include configuration,
+# which is project build information rather than a personal preference: without it every
+# SFML include is underlined as an error on a fresh clone, on either partner's machine.
+.vscode/*
+!.vscode/c_cpp_properties.json
 .idea/
 *.swp
 Thumbs.db
