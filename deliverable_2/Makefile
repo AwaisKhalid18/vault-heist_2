@@ -26,7 +26,8 @@ SFML_DIR ?= C:/msys64/ucrt64
 # and no chance of picking up a mismatched runtime from somewhere else on PATH.
 GAME_CXXFLAGS := $(CXXFLAGS) -DSFML_STATIC -I$(SFML_DIR)/include
 GAME_LDFLAGS  := -L$(SFML_DIR)/lib \
-                 -lsfml-graphics-s -lsfml-window-s -lsfml-system-s \
+                 -lsfml-graphics-s -lsfml-window-s -lsfml-audio-s -lsfml-system-s \
+                 -lvorbisenc -lvorbisfile -lvorbis -lFLAC -logg -lssp \
                  -lopengl32 -lglu32 -lfreetype -lbz2 -lpng16 -lz -lharfbuzz -lusp10 \
                  -lgdi32 -lrpcrt4 -luser32 -ldwrite -lglib-2.0 -lintl -lws2_32 -lole32 \
                  -lwinmm -lshlwapi -luuid -latomic -lm -lpcre2-8 -lgraphite2 \

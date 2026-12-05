@@ -7,7 +7,11 @@
 namespace vh {
 
 void Game::drawMenu(sf::RenderTarget& window) {
-    renderer->drawTextCentred(window, "VAULT HEIST", 640.0f, 180.0f, 64u, Theme::accent());
+    // The title keeps a slow glimmer on it. Nothing else on this screen moves, so a very
+    // small amount of life goes a long way.
+    float shine = 0.82f + 0.18f * Theme::pulse(elapsed, 0.16f);
+    renderer->drawTextCentred(window, "VAULT HEIST", 640.0f, 180.0f, 64u,
+                              Theme::mix(sf::Color(188, 142, 54), Theme::accent(), shine));
     renderer->drawTextCentred(window, "THE ESCAPE NETWORK", 640.0f, 256.0f, 26u,
                              Theme::textPrimary());
     renderer->drawTextCentred(window,
@@ -26,12 +30,15 @@ void Game::drawMenu(sf::RenderTarget& window) {
         float y = 420.0f + (float)i * 52.0f;
         bool selected = (i == menuIndex);
 
-        sf::RectangleShape row(sf::Vector2f(320.0f, 40.0f));
-        row.setPosition(sf::Vector2f(480.0f, y));
-        row.setFillColor(selected ? sf::Color(38, 44, 58) : sf::Color(24, 28, 38));
-        row.setOutlineColor(selected ? Theme::accent() : Theme::panelEdge());
-        row.setOutlineThickness(selected ? 2.0f : 1.0f);
-        window.draw(row);
+        // The selected row widens slightly and carries a breathing halo, so which option
+        // is live is obvious from shape and movement, not only from its border colour.
+        float lift = selected ? (6.0f + 2.0f * Theme::pulse(elapsed, 0.5f)) : 0.0f;
+        renderer->drawCard(window, sf::Vector2f(480.0f - lift, y),
+                           sf::Vector2f(320.0f + lift * 2.0f, 40.0f),
+                           selected ? Theme::panelRaised() : Theme::panelFill(),
+                           selected ? Theme::accent() : Theme::panelEdge(),
+                           selected ? 2.0f : 1.0f,
+                           selected ? (0.6f + 0.4f * Theme::pulse(elapsed, 0.5f)) : 0.0f);
 
         renderer->drawTextCentred(window, std::string(options[i]), 640.0f, y + 9.0f, 18u,
                                  selected ? Theme::accent() : Theme::textPrimary());
@@ -157,11 +164,25 @@ void Game::drawResult(sf::RenderTarget& window) {
     renderer->drawTextCentred(window, level.code + "  " + level.name, 640.0f, 158.0f, 20u,
                              Theme::textPrimary());
 
+    // The stars land one at a time, a fifth of a second apart, each overshooting its
+    // size slightly before settling. Three stars arriving at once reads as a static
+    // picture; three arriving in turn reads as a score being counted out.
     for (int s = 0; s < 3; s = s + 1) {
-        sf::CircleShape pip(20.0f, 5);
-        pip.setOrigin(sf::Vector2f(20.0f, 20.0f));
+        bool earned = (s < lastStars);
+        float since = resultShown - 0.20f * (float)s - 0.15f;
+        float grown = earned ? Theme::easeOutBack(since / 0.45f) : 1.0f;
+        if (earned && since <= 0.0f) { continue; }
+        float size = 20.0f * grown;
+        if (size < 0.5f) { continue; }
+
+        if (earned) {
+            renderer->drawGlowAt(window, sf::Vector2f(575.0f + (float)s * 65.0f, 225.0f),
+                                 size, Theme::accent(), 0.65f);
+        }
+        sf::CircleShape pip(size, 5);
+        pip.setOrigin(sf::Vector2f(size, size));
         pip.setPosition(sf::Vector2f(575.0f + (float)s * 65.0f, 225.0f));
-        pip.setFillColor(s < lastStars ? Theme::accent() : sf::Color(44, 48, 58));
+        pip.setFillColor(earned ? Theme::accent() : sf::Color(40, 45, 58));
         pip.setOutlineColor(Theme::panelEdge());
         pip.setOutlineThickness(1.5f);
         window.draw(pip);

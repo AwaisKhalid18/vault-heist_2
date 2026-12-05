@@ -31,6 +31,24 @@ public:
     const sf::Font& font() const { return typeface; }
     bool hasFont() const { return fontReady; }
 
+    // Seconds since the game started. Everything that moves reads this, so the whole
+    // interface animates from one clock and the screenshot mode can freeze it by passing
+    // a constant - which is what keeps the captured screens reproducible.
+    void setTime(float seconds) { now = seconds; }
+    float time() const { return now; }
+
+    // The night-city gradient, its vignette and the drifting lights.
+    void drawBackdrop(sf::RenderTarget& window);
+
+    // A rounded-feeling raised card. Used by the menu, the map and the result sheet so
+    // they share one surface treatment instead of three.
+    void drawCard(sf::RenderTarget& window, sf::Vector2f position, sf::Vector2f size,
+                  sf::Color fill, sf::Color edge, float edgeWidth, float glow);
+
+    // A soft halo, for anything that should look lit rather than filled.
+    void drawGlowAt(sf::RenderTarget& window, sf::Vector2f centre, float radius,
+                    sf::Color colour, float strength);
+
     void drawCanvasFrame(sf::RenderTarget& window, const std::string& heading,
                          const std::string& prompt);
 
@@ -62,8 +80,11 @@ public:
     float textWidth(const std::string& text, unsigned int size);
 
     // A line in one of the three styles: 0 solid, 1 dashed, 2 dotted.
+    // dashPhase shifts the dashes along the line. Driven by the clock it makes a
+    // candidate street crawl, which is what separates "being considered right now" from
+    // "drawn with a dashed line" at a glance.
     void drawStyledLine(sf::RenderTarget& window, sf::Vector2f from, sf::Vector2f to,
-                        sf::Color colour, float width, int style);
+                        sf::Color colour, float width, int style, float dashPhase = 0.0f);
 
 private:
     void drawArrowHead(sf::RenderTarget& window, sf::Vector2f from, sf::Vector2f to,
@@ -73,6 +94,7 @@ private:
     sf::Font monoTypeface;
     bool fontReady;
     bool monoReady;
+    float now;
 };
 
 } // namespace vh
