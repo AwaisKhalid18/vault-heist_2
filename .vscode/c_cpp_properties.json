@@ -1,0 +1,44 @@
+{
+    "version": 4,
+    "configurations": [
+        {
+            "name": "MSYS2 UCRT64",
+
+            "// why this file exists": [
+                "Without it the C/C++ extension does not know where SFML or this project's",
+                "own headers live, so every file that includes <SFML/Graphics.hpp> or",
+                "\"game/Renderer.h\" is underlined in red even though mingw32-make builds the",
+                "whole project with no errors and no warnings. These are editor diagnostics,",
+                "not compiler output.",
+                "",
+                "The settings below mirror the Makefile exactly: the same compiler, the same",
+                "-std=c++17, the same -DSFML_STATIC, and the same two include roots. If the",
+                "Makefile's SFML_DIR is ever pointed somewhere else, change includePath to",
+                "match or the editor and the build will disagree."
+            ],
+
+            "compilerPath": "C:/msys64/ucrt64/bin/g++.exe",
+            "compilerArgs": ["-std=c++17"],
+            "cStandard": "c17",
+            "cppStandard": "c++17",
+            "intelliSenseMode": "windows-gcc-x64",
+
+            "includePath": [
+                "${workspaceFolder}/**",
+                "C:/msys64/ucrt64/include"
+            ],
+
+            "defines": [
+                "SFML_STATIC"
+            ],
+
+            "browse": {
+                "path": [
+                    "${workspaceFolder}",
+                    "C:/msys64/ucrt64/include"
+                ],
+                "limitSymbolsToIncludedHeaders": true
+            }
+        }
+    ]
+}
