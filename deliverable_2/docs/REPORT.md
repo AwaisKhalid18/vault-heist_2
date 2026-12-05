@@ -2,7 +2,9 @@
 ## Deliverable 02 — Project Report
 
 **Course:** Design and Analysis of Algorithms
+
 **Partners:** Awais Khalid (core engine) · Ali Muhammad (game layer)
+
 **Repository:** `github.com/AwaisKhalid18/vault-heist_2` — branches `awais`, `ali`, merged into `main`
 
 ---
@@ -164,16 +166,23 @@ cost outright so a rebate cannot reduce heat.
 Non-route levels score on correctness and mistakes alone, since Section 2.3 warns against
 comparing unlike quantities such as path cost, MST weight and maximum-flow value.
 
-**Look and sound.** The interface is drawn against a night-city backdrop - a vertical
-gradient, three drifting pools of light, a flickering fire glow along the bottom, a field
-of rising embers, a faint map grid and a vignette - and everything that moves is driven by
-one elapsed-time clock rather than a frame counter, so it runs at the same speed whatever
-the machine renders. Light is drawn as a pre-computed radial sprite rather than stacked
-circles, which removes both the visible banding and the overdraw; the heaviest screen
-renders at roughly 165 fps against a 60 fps cap. Panels are rounded with drop shadows. Motion is used to carry meaning rather than to decorate: the district
-the algorithm is currently examining breathes and carries a halo, candidate streets crawl
-their dashes while rejected ones stay still, and the result screen counts its stars out one
-at a time. Screen changes play a short wipe so the eye does not lose its place.
+**Look and sound.** The interface is drawn against a night-city backdrop: a vertical
+gradient, three drifting pools of light, flames whose upper edge rides on three sine waves
+of unrelated wavelength, a field of rising embers, a faint map grid and a vignette.
+Everything that moves is driven by one elapsed-time clock rather than a frame counter, so
+it runs at the same speed whatever the machine renders. Motion carries meaning rather than
+decorating: the district the algorithm is examining breathes and carries a halo, candidate
+streets crawl their dashes while rejected ones stay still, and the result screen counts its
+stars out one at a time.
+
+The picture is drawn at **1920 x 1080**. The layout itself is a fixed 1280 x 800 space and
+an `sf::View` maps one onto the other, so no coordinate in the game depends on the
+resolution; clicks are converted back with `mapPixelToCoords`. Two details make the
+difference between full HD and an enlarged picture: the context is asked for 8x
+multisampling, and glyphs are rasterised at three times their nominal size and scaled back
+down, so type is downsampled rather than stretched. Gradients are drawn as triangle strips
+with a colour at each corner rather than as stacks of flat rectangles, which have countable
+steps at this magnification. The menu renders in 4.65 ms - 215 fps against a 60 fps cap.
 
 The soundtrack is a twenty-seven second loop generated at run time from oscillators: a pad
 on a four-chord progression in A minor, a plucked bass, a pentatonic arpeggio through a
@@ -223,7 +232,10 @@ without naming the answer, that sets stay editable until submitted, and that ste
 run / restart agree with each other. 68 cases, 469 checks.
 
 **The screens are looked at.** `vaultheist.exe --shots docs/screens` renders all twenty
-screens to PNG for inspection.
+screens to PNG for inspection. These captures are supersampled rather than multisampled -
+drawn at 3840 x 2160 and averaged down 2x2 - because resolving a multisampled buffer is not
+bit-identical between runs on this driver, and evidence that changes when nothing changed
+is not evidence. Two runs now produce identical files.
 
 Execution evidence for Section 7.2 is generated straight from the test binaries into
 `docs/TEST_REPORT.txt`, `docs/EXECUTION_EVIDENCE.txt` and `docs/MISSION_REPORT.txt` by
@@ -307,8 +319,8 @@ where the data structures actually live, compiles and is tested without SFML or
 
 | Partner | Branch | Owns | Commits |
 |---|---|---|---|
-| Awais Khalid | `awais` | `include/core/`, `src/core/`, `tests/` — containers, graph model, all twelve algorithms, validator, engine test suite | 15 |
-| Ali Muhammad | `ali` | `include/game/`, `src/game/`, `tests/game/`, `src/main.cpp` — levels, mission rules, renderer, state panel, scoring, screens | 17 |
+| Awais Khalid | `awais` | `include/core/`, `src/core/`, `tests/` — containers, graph model, all twelve algorithms, validator, engine test suite | 14, plus 6 merges into `main` |
+| Ali Muhammad | `ali` | `include/game/`, `src/game/`, `tests/game/`, `src/main.cpp` — levels, mission rules, renderer, state panel, scoring, screens | 21 |
 
 `ali` was branched from `awais` so the game layer compiled against finished engine headers.
 One engine correction — Edmonds–Karp's final state record held flow where every other step
