@@ -5,7 +5,8 @@ namespace vh {
 Game::Game()
     : window(), ownRenderer(), renderer(&ownRenderer), panel(), campaign(), mission(),
       screen(ScreenId::MENU), currentLevel(0), menuIndex(0), mapIndex(0),
-      representationMode(0), lastSolved(false), lastStars(0), running(true) {}
+      representationMode(0), lastSolved(false), lastStars(0), running(true),
+      sound(), elapsed(0.0f), transition(0.0f), resultShown(0.0f), lastMistakes(0) {}
 
 bool Game::prepare(Renderer* sharedRenderer) {
     if (sharedRenderer != 0) {
@@ -27,6 +28,10 @@ int Game::run() {
         return 2;
     }
 
+    // Generating the music takes a moment, so it happens after the window is up rather
+    // than before it, and a machine with no sound device simply stays quiet.
+    sound.start();
+
     sf::Clock clock;
     while (window.isOpen() && running) {
         while (const std::optional<sf::Event> event = window.pollEvent()) {
@@ -34,10 +39,17 @@ int Game::run() {
         }
 
         float seconds = clock.restart().asSeconds();
+        if (seconds > 0.1f) { seconds = 0.1f; }   // a dragged window must not jump
+        elapsed = elapsed + seconds;
+        renderer->setTime(elapsed);
+        if (transition > 0.0f) { transition = transition - seconds * 4.0f; }
+        if (transition < 0.0f) { transition = 0.0f; }
+        if (screen == ScreenId::RESULT) { resultShown = resultShown + seconds; }
         if (screen == ScreenId::LEVEL) { mission.animation().update(seconds); }
 
         window.clear(Theme::background());
         drawCurrentScreen(window);
+        drawTransition(window);
         window.display();
     }
 
@@ -45,7 +57,32 @@ int Game::run() {
     return 0;
 }
 
+void Game::setAnimationTime(float seconds) {
+    elapsed = seconds;
+    resultShown = seconds;
+    transition = 0.0f;
+    renderer->setTime(seconds);
+}
+
+// Every screen change plays the same short wipe. It is not decoration: without it the
+// jump from a dense graph to the result sheet is abrupt enough to lose the player's
+// place on screen.
+void Game::goToScreen(int screenId) {
+    if (screen != screenId) { transition = 1.0f; }
+    if (screenId == ScreenId::RESULT) { resultShown = 0.0f; }
+    screen = screenId;
+}
+
+void Game::drawTransition(sf::RenderTarget& target) {
+    if (transition <= 0.0f) { return; }
+    sf::RectangleShape veil(sf::Vector2f((float)Theme::windowWidth(),
+                                         (float)Theme::windowHeight()));
+    veil.setFillColor(Theme::withAlpha(sf::Color(4, 5, 9), transition * 0.85f));
+    target.draw(veil);
+}
+
 void Game::drawCurrentScreen(sf::RenderTarget& target) {
+    renderer->drawBackdrop(target);
     if (screen == ScreenId::MENU)        { drawMenu(target); }
     else if (screen == ScreenId::MAP)    { drawMap(target); }
     else if (screen == ScreenId::LEVEL)  { drawLevel(target); }
@@ -79,12 +116,17 @@ void Game::handleEvent(const sf::Event& event) {
 }
 
 void Game::handleKey(sf::Keyboard::Key key) {
+    // M and N work on every screen: a player who wants the music off should not have to
+    // find a particular screen to turn it off from.
+    if (key == sf::Keyboard::Key::M) { sound.toggleMusic(); return; }
+    if (key == sf::Keyboard::Key::N) { sound.toggleSound(); return; }
+
     if (screen == ScreenId::MENU) {
-        if (key == sf::Keyboard::Key::Up)   { menuIndex = (menuIndex + 2) % 3; }
-        if (key == sf::Keyboard::Key::Down) { menuIndex = (menuIndex + 1) % 3; }
+        if (key == sf::Keyboard::Key::Up)   { menuIndex = (menuIndex + 2) % 3; sound.cue(AudioEngine::MOVE); }
+        if (key == sf::Keyboard::Key::Down) { menuIndex = (menuIndex + 1) % 3; sound.cue(AudioEngine::MOVE); }
         if (key == sf::Keyboard::Key::Enter) {
-            if (menuIndex == 0)      { screen = ScreenId::MAP; }
-            else if (menuIndex == 1) { screen = ScreenId::HELP; }
+            if (menuIndex == 0)      { goToScreen(ScreenId::MAP); }
+            else if (menuIndex == 1) { goToScreen(ScreenId::HELP); }
             else                     { running = false; }
         }
         if (key == sf::Keyboard::Key::Escape) { running = false; }
@@ -93,35 +135,37 @@ void Game::handleKey(sf::Keyboard::Key key) {
 
     if (screen == ScreenId::HELP) {
         if (key == sf::Keyboard::Key::Escape || key == sf::Keyboard::Key::Enter) {
-            screen = ScreenId::MENU;
+            goToScreen(ScreenId::MENU);
         }
         return;
     }
 
     if (screen == ScreenId::MAP) {
         int count = campaign.levelCount();
+        int wasAt = mapIndex;
         if (key == sf::Keyboard::Key::Up)    { mapIndex = (mapIndex + count - 2) % count; }
         if (key == sf::Keyboard::Key::Down)  { mapIndex = (mapIndex + 2) % count; }
         if (key == sf::Keyboard::Key::Left)  { mapIndex = (mapIndex + count - 1) % count; }
         if (key == sf::Keyboard::Key::Right) { mapIndex = (mapIndex + 1) % count; }
+        if (mapIndex != wasAt) { sound.cue(AudioEngine::MOVE); }
         if (key == sf::Keyboard::Key::Enter && campaign.isUnlocked(mapIndex)) {
             enterLevel(mapIndex);
         }
-        if (key == sf::Keyboard::Key::Escape) { screen = ScreenId::MENU; }
+        if (key == sf::Keyboard::Key::Escape) { goToScreen(ScreenId::MENU); }
         return;
     }
 
     if (screen == ScreenId::RESULT) {
-        if (key == sf::Keyboard::Key::Enter)  { screen = ScreenId::MAP; }
+        if (key == sf::Keyboard::Key::Enter)  { goToScreen(ScreenId::MAP); }
         if (key == sf::Keyboard::Key::R)      { enterLevel(currentLevel); }
-        if (key == sf::Keyboard::Key::Escape) { screen = ScreenId::MAP; }
+        if (key == sf::Keyboard::Key::Escape) { goToScreen(ScreenId::MAP); }
         return;
     }
 
     // --- the level screen: Section 6.2's required controls ---------------------------
     AnimationController& playback = mission.animation();
 
-    if (key == sf::Keyboard::Key::Space)     { playback.stop(); playback.step(); }   // Step
+    if (key == sf::Keyboard::Key::Space)     { playback.stop(); playback.step(); sound.cue(AudioEngine::STEP); }   // Step
     if (key == sf::Keyboard::Key::R)         { playback.toggleRun(); }               // Run
     if (key == sf::Keyboard::Key::Backspace) { mission.restart(); }                  // Restart
     if (key == sf::Keyboard::Key::Enter)     { mission.submit(); afterPlayerAction(); }
@@ -142,7 +186,7 @@ void Game::handleKey(sf::Keyboard::Key key) {
     }
     if (key == sf::Keyboard::Key::Escape) {
         playback.stop();
-        screen = ScreenId::MAP;
+        goToScreen(ScreenId::MAP);
     }
 }
 
@@ -186,7 +230,7 @@ void Game::handleClick(sf::Vector2f point) {
     }
 
     if (screen == ScreenId::RESULT) {
-        screen = ScreenId::MAP;
+        goToScreen(ScreenId::MAP);
         return;
     }
 
@@ -211,17 +255,32 @@ void Game::handleClick(sf::Vector2f point) {
 
 void Game::enterLevel(int index) {
     currentLevel = index;
-    screen = ScreenId::LEVEL;
+    goToScreen(ScreenId::LEVEL);
     representationMode = 0;
     mission.begin(&campaign.level(index));
     lastSolved = false;
     lastStars = 0;
+    lastMistakes = mission.score().mistakes();
+    sound.cue(AudioEngine::SELECT);
 }
 
 // The session decides when a mission is over; the controller only reacts to that.
+// Called after every click, key answer and submission. The session is the authority on
+// what happened - this only reads it and picks a sound, so no rule lives here.
 void Game::afterPlayerAction() {
+    int mistakes = mission.score().mistakes();
+    if (mistakes > lastMistakes) {
+        sound.cue(AudioEngine::WRONG);
+    } else if (mission.feedback().kind == PanelFeedback::GOOD) {
+        sound.cue(AudioEngine::CORRECT);
+    }
+    lastMistakes = mistakes;
+
     if (!mission.isFinished()) { return; }
     setResultFromSession();
+    sound.cue(mission.isSolved() ? AudioEngine::CLEARED : AudioEngine::FAILED);
+    transition = 1.0f;
+    resultShown = 0.0f;
 }
 
 void Game::setResultFromSession() {

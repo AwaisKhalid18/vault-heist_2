@@ -23,7 +23,7 @@ it. Two console test programs run beside it and need no SFML at all.
 |---|---|---|
 | `mingw32-make run-tests` | the engine against the Section 7 matrix | 30 cases, 183 checks, 0 failures |
 | `mingw32-make run-mission-tests` | all ten missions played through, headless | 68 cases, 469 checks, 0 failures |
-| `mingw32-make game` | the playable campaign | 8.3 MB, statically linked |
+| `mingw32-make game` | the playable campaign | 10.5 MB, statically linked |
 
 ---
 
@@ -164,6 +164,20 @@ cost outright so a rebate cannot reduce heat.
 Non-route levels score on correctness and mistakes alone, since Section 2.3 warns against
 comparing unlike quantities such as path cost, MST weight and maximum-flow value.
 
+**Look and sound.** The interface is drawn against a night-city backdrop - a vertical
+gradient, a vignette and a slow drift of lights - and everything that moves is driven by
+one elapsed-time clock rather than a frame counter, so it runs at the same speed whatever
+the machine renders. Motion is used to carry meaning rather than to decorate: the district
+the algorithm is currently examining breathes and carries a halo, candidate streets crawl
+their dashes while rejected ones stay still, and the result screen counts its stars out one
+at a time. Screen changes play a short wipe so the eye does not lose its place.
+
+The soundtrack is a twenty-seven second loop generated at run time from oscillators: a pad
+on a four-chord progression in A minor, a plucked bass, a pentatonic arpeggio through a
+delay line and filtered noise on the off-beats, plus seven short interface cues. `M` mutes
+the music and `N` the effects. Generating rather than shipping the audio keeps the
+single-executable property and avoids attaching someone else's music to a submission.
+
 **Visual conventions (Section 6.3).** Colour is never the only cue. Every state is drawn
 three ways at once — colour, line style, and a badge:
 
@@ -261,13 +275,19 @@ quietly become a replay of the answer before it.
 ## 9. Constraints honoured
 
 - **No STL.** No `vector`, `list`, `map`, `set`, `stack`, `queue`, no `<algorithm>`. Every
-  container is hand-written in `include/core/ds/`. The whole project includes exactly five
-  system headers: `<SFML/Graphics.hpp>`, `<cmath>`, `<cstdio>`, `<iostream>`, `<string>`.
+  container is hand-written in `include/core/ds/`. The whole project includes exactly six
+  system headers: `<SFML/Graphics.hpp>`, `<SFML/Audio.hpp>`, `<cmath>`, `<cstdio>`,
+  `<iostream>`, `<string>`.
 - **No global variables and no `enum`s.** Named constants are `static constexpr` members of a
   class, which is a class-scoped constant rather than a global.
 - `std::string` is used for text; `<cmath>` and `<cstdlib>` where required — all permitted.
 - **SFML types appear only in the game layer**, and only `sf::Vector2f`, `sf::Text`,
-  `sf::Color`, `sf::Event` and the window/shape types needed to draw.
+  `sf::Color`, `sf::Event`, the window/shape types needed to draw, and `sf::Sound` /
+  `sf::SoundBuffer` for the audio described in section 5.
+- **No audio file ships with the project.** SFML's `loadFromSamples()` takes a
+  `std::vector` for its channel map, which the rules do not allow, so the generated audio
+  is packed into a RIFF/WAVE image in memory by hand and passed to `loadFromMemory()`,
+  which takes a plain pointer and a length.
 - **The height of a leaf node is 1, not 0.**
 
 One disclosure rather than a discovery: SFML 3's event loop has the signature

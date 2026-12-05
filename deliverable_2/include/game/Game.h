@@ -7,6 +7,7 @@
 #include "MissionSession.h"
 #include "Renderer.h"
 #include "StatePanel.h"
+#include "AudioEngine.h"
 
 // The four screens Section 6.1 requires - main menu, campaign map, level screen and result
 // view - plus the input that drives them.
@@ -48,6 +49,11 @@ public:
     LevelManager& levels() { return campaign; }
     void setResultFromSession();
 
+    // The screenshot mode freezes the clock, so a captured screen is the same every
+    // time it is captured and two runs can be compared.
+    void setAnimationTime(float seconds);
+    AudioEngine& audio() { return sound; }
+
 private:
     void handleEvent(const sf::Event& event);
     void handleKey(sf::Keyboard::Key key);
@@ -62,6 +68,10 @@ private:
 
     void enterLevel(int index);
     void afterPlayerAction();
+
+    // Starts the quarter-second wipe played whenever the screen changes.
+    void goToScreen(int screenId);
+    void drawTransition(sf::RenderTarget& target);
 
     sf::RenderWindow window;
     Renderer ownRenderer;
@@ -79,6 +89,12 @@ private:
     bool lastSolved;
     int lastStars;
     bool running;
+
+    AudioEngine sound;
+    float elapsed;          // seconds since the game started; drives every animation
+    float transition;       // 1 at a screen change, falling to 0
+    float resultShown;      // seconds the result screen has been up, for the star pops
+    int lastMistakes;       // to notice a mistake happening and play the cue for it
 };
 
 } // namespace vh
