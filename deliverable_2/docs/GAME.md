@@ -309,6 +309,53 @@ against a 60 fps cap.
 Panels are rounded rectangles with a drop shadow, built from a convex outline with arcs
 at the corners, since SFML has no rounded rectangle of its own.
 
+## Resolution: two coordinate systems
+
+Everything in this layer is positioned in **layout units** - a fixed 1280 x 800 space the
+whole interface was authored in. Section 6.3 rules out zoom and pan, which is what makes a
+fixed space workable at all. The window is **1920 x 1080**, and an `sf::View` maps one onto
+the other. Nothing between the two is stretched, because the view fits the layout's height
+and lets the width fall where the window's aspect ratio puts it; at 16:9 that leaves about
+seventy units of extra room either side, which the backdrop fills rather than letterboxing
+the picture with black bars.
+
+Three things follow from that, and each had to be dealt with:
+
+**The mouse arrives in pixels.** `Renderer::vertexAt` and `edgeAt` test against layout
+coordinates, so every click and every hover goes through `window.mapPixelToCoords` first.
+Without that step the hit test is out by the full-HD scale factor and nothing on the canvas
+can be clicked.
+
+**Text would go soft.** One layout unit is 1.35 real pixels, so a face rasterised at its
+nominal size has to be magnified to fit, and every edge blurs. Instead the four text helpers
+in `Renderer` ask the face for glyphs at **three times** the requested size and scale the
+`sf::Text` back down by the same factor. The glyph lands on exactly the coordinate it was
+asked for, but rasterised with three times the detail, so the view has something to
+downsample rather than something to stretch. Measurements - `textWidth`, and the bounds the
+centring helper uses - come back in oversampled units and are divided out.
+
+**Edges would staircase.** Every district is a circle and every street a rotated rectangle,
+so the window asks its context for 8x multisampling. That has to be requested when the
+context is created; it cannot be switched on afterwards.
+
+The screenshot mode takes a different road to the same place, and the reason is worth
+recording. Asking a `RenderTexture` for the same multisampling works and looks identical -
+but it broke reproducibility. Two runs of `--shots`, same frozen clock, same everything,
+produced files with different checksums, because resolving a multisampled buffer on this
+driver does not round every sample the same way twice. So captures are **supersampled**
+instead: drawn at twice the width and twice the height with no multisampling, then averaged
+down 2x2. That is deterministic, because it is integer arithmetic on pixels, and it
+anti-aliases the insides of glyphs as well, which multisampling does not touch. It costs
+about a second a frame, which no player ever waits on, because this mode does not run
+during play.
+
+The backdrop's gradients - the sky, the flames and the vignette - are drawn as triangle
+strips with a colour at each corner rather than as stacks of flat rectangles. Sixty-four
+bands across eight hundred units is fine at 1280 x 800 and shows countable steps once the
+picture is magnified; interpolating across a quad has no steps in it and costs one draw
+instead of sixty-four. The whole menu screen, backdrop and all, measures 4.65 ms a frame at
+1920 x 1080 with 8x multisampling - 215 fps against a 60 fps cap.
+
 ## Sound
 
 There is a soundtrack, and no audio file ships with the project. Both the music and the
@@ -346,8 +393,10 @@ that clips, a buffer that is silent - and none of that is visible in code review
 - Run has one speed, 0.55 s per state. `AnimationController::setInterval` exists but no key
   is bound to it.
 - The music is one loop. There is no second track and no change of mood between acts.
-- The window is a fixed 1280 × 800 and does not reflow. The ten graphs are laid out for
-  exactly that canvas.
+- The layout is a fixed 1280 × 800 and does not reflow. The window is full HD and an
+  `sf::View` maps one onto the other, so the picture is drawn at 1920 × 1080 real pixels and
+  resizing the window only changes how much backdrop is visible either side of it - but the
+  ten graphs are still laid out for exactly that canvas, and nothing rearranges itself.
 - Missions 4.1 and 4.2 present only their successful cases: a DAG that can be ordered and
   a crew that can be split. Section 3 allows either the success or the failure case, and
   the engine handles both - a directed cycle makes Kahn return fewer than V jobs, and an
