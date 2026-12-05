@@ -265,12 +265,70 @@ Mission 1.1, the legend, the instructions, and both result screens. Twenty image
 `docs/screens/`. The adjacency-matrix alignment bug above was found this way and in no
 other.
 
+## Motion, and what it is allowed to say
+
+Everything that moves is driven by one elapsed-time clock that `Game` advances each frame
+and hands to the renderer. Nothing counts frames, so the interface runs at the same speed
+on a machine that manages 30 fps and one that manages 200, and the screenshot mode can
+freeze that clock at a fixed moment to keep its captures reproducible.
+
+The rule applied throughout is that **motion carries meaning rather than decorating**:
+
+| What moves | What it means |
+|---|---|
+| A district breathes and carries a halo | the algorithm is examining it right now |
+| A street's dashes crawl along it | it is a candidate being weighed |
+| A rejected street is dotted but still | it has been decided against; it is not live |
+| The selected menu row widens and glows | this is what ENTER will do |
+| Stars land one at a time on the result screen | the score being counted out, not displayed |
+| A quarter-second wipe between screens | the view changed; here is where you are now |
+
+A rejected street is deliberately the one dashed thing that does not move. If everything
+dashed also crawled, the line style would be decoration; because only candidates crawl,
+movement itself is a third cue on top of Section 6.3's colour and line style.
+
+The backdrop is a night city: a vertical gradient, a vignette, and fifty-four lights
+drifting upward at their own speeds. Their positions come from their index rather than a
+random generator, so two runs look identical and one screenshot can be compared with the
+next.
+
+## Sound
+
+There is a soundtrack, and no audio file ships with the project. Both the music and the
+seven interface cues are generated from oscillators when the game starts, packed into a
+RIFF/WAVE image in memory and handed to SFML. That keeps the single-executable property
+the build works for, and it avoids attaching someone else's recording to a piece of
+coursework.
+
+The music is a twenty-seven second loop at 72 BPM: a three-voice detuned pad over `Am - F -
+C - G`, a plucked bass on beats one, three and the push before the bar turns, a pentatonic
+arpeggio through a dotted-eighth delay that enters only in the second half, filtered noise
+on the off-beats, and a slow sub underneath. The loop is a whole number of beats long and
+its last twelve milliseconds cross-fade into its first, so the loop point is inaudible.
+
+The cues each have their own shape rather than being one blip at different pitches - a
+rising fifth for a correct answer, a falling filtered rasp for a mistake, a minor-seventh
+arpeggio when a mission clears and the same figure downward when it fails.
+
+`M` mutes the music, `N` the effects. A machine with no audio device plays nothing and the
+game runs normally; `AudioEngine::available()` reports which happened.
+
+To hear the music without playing the game:
+
+```sh
+./build/vaultheist.exe --audio-dump heist.wav
+```
+
+That mode exists because synthesis is easy to get subtly wrong - a loop that clicks, a mix
+that clips, a buffer that is silent - and none of that is visible in code review.
+
 ## Known limitations
 
 - The campaign does not persist between runs: stars are held in memory, so closing the
   window resets progress. Nothing in the specification asks for a save file.
 - Run has one speed, 0.55 s per state. `AnimationController::setInterval` exists but no key
   is bound to it.
+- The music is one loop. There is no second track and no change of mood between acts.
 - The window is a fixed 1280 × 800 and does not reflow. The ten graphs are laid out for
   exactly that canvas.
 - Missions 4.1 and 4.2 present only their successful cases: a DAG that can be ordered and
