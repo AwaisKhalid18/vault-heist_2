@@ -25,8 +25,47 @@ namespace vh {
 class Theme {
 public:
     // --- window and layout ------------------------------------------------------------
-    static unsigned int windowWidth()  { return 1280u; }
-    static unsigned int windowHeight() { return 800u; }
+    // Two coordinate systems, on purpose.
+    //
+    // Everything in this project is positioned in *layout units*: a fixed 1280 x 800 space
+    // the whole interface was authored in. Section 6.3 rules out zoom and pan, which is what
+    // makes a fixed space workable in the first place. The window, meanwhile, is full HD, and
+    // an sf::View maps one onto the other - so the picture is rasterised at 1920 x 1080 real
+    // pixels without a single coordinate anywhere else in the game changing.
+    static unsigned int windowWidth()  { return 1920u; }
+    static unsigned int windowHeight() { return 1080u; }
+
+    static float layoutWidth()  { return 1280.0f; }
+    static float layoutHeight() { return 800.0f; }
+
+    // The backdrop has to cover whatever the view ends up showing, and the view is as wide
+    // as the window's aspect ratio makes it: 1422 units at 16:9, more if the window is
+    // dragged wider. Rather than recompute the backdrop's extent every frame - or letterbox
+    // the picture with black bars - the stage is simply made wide enough for any sane aspect
+    // ratio and the extra is more night sky, which costs nothing because it is off screen.
+    static float stageWidth() { return layoutHeight() * 2.4f; }
+    static float stageLeft()  { return (layoutWidth() - stageWidth()) * 0.5f; }
+
+    // Fit the layout's height to the window and let the width fall where it may, centred on
+    // the layout. Nothing is ever stretched, because the scale is the same on both axes.
+    static sf::View stageView(sf::Vector2u pixels) {
+        float aspect = (pixels.y == 0u)
+                     ? ((float)windowWidth() / (float)windowHeight())
+                     : ((float)pixels.x / (float)pixels.y);
+        return sf::View(sf::Vector2f(layoutWidth() * 0.5f, layoutHeight() * 0.5f),
+                        sf::Vector2f(layoutHeight() * aspect, layoutHeight()));
+    }
+
+    // Glyphs are rasterised this many times larger than they are drawn, and then scaled
+    // back down. One layout unit is 1.35 real pixels at full HD, so a face rasterised at its
+    // nominal size would have to be magnified to fit and would go soft at every edge;
+    // rasterised at 3x and drawn at 1.35x it is downsampled instead. That is the difference
+    // between type that looks like type at this resolution and type that looks enlarged.
+    static float textOversample() { return 3.0f; }
+
+    // Multisampling, requested of the context. Every district is a circle and every street a
+    // rotated rectangle, and without this each one is drawn with staircased edges.
+    static unsigned int antiAliasing() { return 8u; }
 
     static float canvasWidth()  { return 820.0f; }   // the graph lives left of this
     static float panelLeft()    { return 836.0f; }   // the state panel starts here
@@ -41,8 +80,12 @@ public:
     static sf::Color backdropTop()    { return sf::Color(21, 26, 38); }
     static sf::Color backdropBottom() { return sf::Color(7, 9, 14); }
     static sf::Color background()   { return sf::Color(11, 13, 19); }
-    static sf::Color panelFill()    { return sf::Color(18, 22, 31); }
-    static sf::Color panelRaised()  { return sf::Color(26, 31, 43); }
+    // Not quite opaque. The backdrop drifts and burns behind every panel, and at full
+    // opacity none of that reaches the eye once the two big cards are up - the game looks
+    // static even while it is moving. A few percent of transparency lets the light pass
+    // through without touching the contrast the text needs.
+    static sf::Color panelFill()    { return sf::Color(18, 22, 31, 234); }
+    static sf::Color panelRaised()  { return sf::Color(26, 31, 43, 238); }
     static sf::Color panelEdge()    { return sf::Color(47, 56, 76); }
     static sf::Color textPrimary()  { return sf::Color(233, 238, 247); }
     static sf::Color textMuted()    { return sf::Color(142, 154, 175); }
