@@ -41,6 +41,12 @@ int Screenshots::captureAll(const std::string& directory) {
         return 2;
     }
 
+    // The interface animates off a clock. Freezing that clock at a fixed moment is what
+    // keeps these captures reproducible: without it, every run would differ in the phase
+    // of a pulse or the position of a drifting light, and comparing a screen with the
+    // one captured before a change would tell you nothing.
+    game.setAnimationTime(7.25f);
+
     unsigned int w = Theme::windowWidth();
     unsigned int h = Theme::windowHeight();
     std::string base = directory + "/";

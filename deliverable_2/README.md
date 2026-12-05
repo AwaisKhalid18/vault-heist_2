@@ -48,6 +48,13 @@ means the link line names `opengl32`, `gdi32`, `dwrite` and friends; a POSIX bui
 need that list replaced. The engine and mission test targets have no such dependency and
 build anywhere a C++17 compiler does.
 
+The game has a soundtrack, generated from oscillators when it starts rather than loaded
+from a file. To hear it on its own:
+
+```sh
+./build/vaultheist.exe --audio-dump heist.wav
+```
+
 To look at the interface without playing it, every screen can be rendered straight to disk:
 
 ```sh
@@ -65,6 +72,8 @@ To look at the interface without playing it, every screen can be rendered straig
 | Mouse click | select a district or a street, as the mission asks |
 | `ENTER` | submit, on the missions that ask for a whole set |
 | `1` – `4` | answer a follow-up question, where one is on screen |
+| `M` | mute or unmute the music |
+| `N` | mute or unmute the interface sounds |
 | `TAB` | Mission 1.1: switch between adjacency list, matrix and edge list |
 | `ESC` | back to the campaign map |
 
@@ -185,6 +194,9 @@ aligns the table measured nothing and the header read `VaultMarket DocksBridge`.
   a class, which is a class-scoped constant rather than a global.
 - SFML types appear only in the game layer. No engine file includes an SFML header, and the
   `tests` target proves it by linking the engine with no SFML present at all.
+- No audio file ships with the project. The music and every interface sound are generated
+  from oscillators when the game starts and packed into a WAVE image in memory, so the
+  executable stays self-contained and no third-party recording is attached to the work.
 
 One thing worth stating plainly rather than leaving to be discovered: SFML 3's event loop
 has the signature `std::optional<sf::Event> pollEvent()`, so `std::optional` appears once,

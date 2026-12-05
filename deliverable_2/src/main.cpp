@@ -2,6 +2,7 @@
 #include <string>
 #include "game/Game.h"
 #include "game/Screenshots.h"
+#include "game/AudioEngine.h"
 
 // Vault Heist: The Escape Network.
 //
@@ -10,6 +11,7 @@
 //
 //   vaultheist.exe                   play
 //   vaultheist.exe --shots <dir>     draw every screen to a PNG in <dir> and exit
+//   vaultheist.exe --audio-dump <f>  write the generated soundtrack to <f> and exit
 
 int main(int argc, char** argv) {
     for (int i = 1; i < argc; i = i + 1) {
@@ -17,6 +19,18 @@ int main(int argc, char** argv) {
             std::string directory = (i + 1 < argc) ? std::string(argv[i + 1])
                                                    : std::string("docs/screens");
             return vh::Screenshots::captureAll(directory);
+        }
+        if (std::string(argv[i]) == "--audio-dump") {
+            // The music is synthesised, not loaded, so this is the only way to hear it
+            // without starting the game - and the only way to check the synthesis by ear.
+            std::string path = (i + 1 < argc) ? std::string(argv[i + 1])
+                                              : std::string("heist.wav");
+            if (!vh::AudioEngine::writeMusicWav(path.c_str())) {
+                std::cout << "could not write " << path << "\n";
+                return 1;
+            }
+            std::cout << "wrote " << path << "\n";
+            return 0;
         }
     }
 
