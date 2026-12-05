@@ -166,14 +166,19 @@ cost outright so a rebate cannot reduce heat.
 Non-route levels score on correctness and mistakes alone, since Section 2.3 warns against
 comparing unlike quantities such as path cost, MST weight and maximum-flow value.
 
-**Look and sound.** The interface is drawn against a night-city backdrop: a vertical
-gradient, three drifting pools of light, flames whose upper edge rides on three sine waves
-of unrelated wavelength, a field of rising embers, a faint map grid and a vignette.
-Everything that moves is driven by one elapsed-time clock rather than a frame counter, so
-it runs at the same speed whatever the machine renders. Motion carries meaning rather than
-decorating: the district the algorithm is examining breathes and carries a halo, candidate
-streets crawl their dashes while rejected ones stay still, and the result screen counts its
-stars out one at a time.
+**Look and sound.** The game is set in a criminal underground operations terminal. One
+design system covers every screen: near-black panels lit by a cold cyan, corners chamfered
+rather than rounded, tracked capitals for headings, the fixed-width face for everything
+numeric. Gold is deliberately kept out of the interface so that it can mean two things when
+it appears - a star earned, and the one district the algorithm is examining. The backdrop
+is eight layers: a gradient, two drifting pools of light, a technical grid, an abstract
+network with packets travelling its links, a scan sweep, scan lines, digital noise and a
+vignette. Everything that moves is driven by one elapsed-time clock rather than a frame
+counter, so it runs at the same speed whatever the machine renders, and every position in
+the backdrop comes from its own index rather than from a random generator, so two runs look
+identical. Motion carries meaning rather than decorating: the district being examined
+breathes and carries four slowly turning ticks, candidate streets crawl their dashes while
+rejected ones stay still, and the result screen counts its stars out one at a time.
 
 The picture is drawn at **1920 x 1080**. The layout itself is a fixed 1280 x 800 space and
 an `sf::View` maps one onto the other, so no coordinate in the game depends on the
@@ -182,7 +187,8 @@ difference between full HD and an enlarged picture: the context is asked for 8x
 multisampling, and glyphs are rasterised at three times their nominal size and scaled back
 down, so type is downsampled rather than stretched. Gradients are drawn as triangle strips
 with a colour at each corner rather than as stacks of flat rectangles, which have countable
-steps at this magnification. The menu renders in 4.65 ms - 215 fps against a 60 fps cap.
+steps at this magnification. The heaviest screen renders in 6.2 ms - 161 fps against a
+60 fps cap.
 
 The soundtrack is a twenty-seven second loop generated at run time from oscillators: a pad
 on a four-chord progression in A minor, a plucked bass, a pentatonic arpeggio through a

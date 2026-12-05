@@ -287,27 +287,72 @@ A rejected street is deliberately the one dashed thing that does not move. If ev
 dashed also crawled, the line style would be decoration; because only candidates crawl,
 movement itself is a third cue on top of Section 6.3's colour and line style.
 
-The backdrop is a night city with something burning out of frame. Six layers, back to
-front: a vertical gradient; three pools of light drifting on circular paths of different
-periods; a fire glow along the bottom whose flicker is two sine waves whose periods do
-not divide into one another, because one wave reads as a pulse and two read as a flame;
-seventy-four embers rising, swaying and burning out as they climb; a faint scrolling map
-grid; and the vignette.
+## The design system
 
-Every particle's path comes from its own index rather than from a random generator, so
-two runs of the game look identical and a screenshot taken after a change can be compared
-with one taken before it.
+The game is set in a criminal underground operations terminal - the machine a professional
+thief would plan an escape on. Every screen is built from the same small set of parts, and
+they are defined once, in `Theme.h` and in four functions on `Renderer`, rather than five
+times over.
 
-The light is one 256 x 256 image of a radial falloff, built once at startup and then
-stretched and tinted wherever light is needed - the pools, the halo on a district, the
-glow on an ember. Stacking filled circles also works, but a pool 400 pixels across needs
-about forty of them before the rings stop showing, and at three pools plus seventy embers
-that is an enormous amount of overdraw every frame. The textured sprite is smoother and
-costs one draw. Measured on the heaviest screen, the interface renders at about 165 fps
-against a 60 fps cap.
+**The palette.** Near-black surfaces lit by a cold cyan, with warm gold held back:
 
-Panels are rounded rectangles with a drop shadow, built from a convex outline with arcs
-at the corners, since SFML has no rounded rectangle of its own.
+| Role | Colour | Where |
+|---|---|---|
+| Background | `#080B12` | the whole stage |
+| Panel | `#111C2A` | every surface, at 92% opacity |
+| Elevated panel | `#172638` | the selected row, the active card |
+| Border | `#26374A` | every panel edge that is not lit |
+| Primary cyan | `#00D9FF` | headings, selection, live borders |
+| Electric blue | `#368BFF` | the frontier state |
+| Gold | `#FFC857` | stars, and the one district being examined |
+| Green | `#35D07F` | accepted, cleared |
+| Red | `#FF4D5A` | rejected, failed |
+| Text | `#E8F0F8` / `#8998AA` | primary and secondary |
+
+The discipline that matters is restraint. Cyan on everything is a screensaver; cyan on the
+few things that need the eye is what makes those things read. So the surfaces are
+desaturated, the borders are dim, and a saturated colour appears only where it carries
+meaning. Gold in particular is kept out of the general interface, which is what lets it
+mean *earned* on the campaign map and *live* on the graph.
+
+**The surface.** Every panel in the game - menu rows, mission cards, the canvas, the state
+panel, the result sheet - is drawn by one function, `Renderer::drawCard`, so all of them
+share a shadow, a chamfered outline, one lit segment on the top edge and four registration
+brackets. Corners are cut at 45 degrees rather than rounded: a rounded corner reads as a
+card in a web page, a cut corner reads as a panel on a machine.
+
+**The type.** Three roles. Tracked capitals for headings and operational labels, through
+`drawDisplay`; the proportional face for prose; and the fixed-width face for everything
+numeric or tabular - distances, weights, capacities, heat, step counts, the state tables.
+The design calls for Inter and JetBrains Mono, and both are probed for at startup, but
+neither can be assumed installed and shipping either raises a licensing question a
+coursework submission should not have to answer. Failing them the game falls back to Segoe
+UI and Cascadia Mono, which are close in proportion and are on every modern Windows
+install. No display face is relied on at all: headings are the body face tracked out, which
+at heading sizes reads as a machine's labelling rather than as prose.
+
+**The backdrop.** Eight layers, back to front: a gradient; two cold pools of light drifting
+on periods that do not divide into one another; a technical grid, every fourth line
+brighter; an abstract network of eighteen nodes with packets travelling the links between
+them; a scan sweep that crosses the screen once every twenty-two seconds; scan lines;
+digital noise; and the vignette.
+
+Every node position, every packet and every speck comes from its own index rather than from
+a random generator, so two runs of the game look identical and a screenshot taken after a
+change can be compared with one taken before it.
+
+Two things in there are worth recording, because both were measured rather than assumed.
+
+The light is one 512 x 512 image of a radial falloff, built once at startup and then
+stretched and tinted wherever light is needed. Stacking filled circles also works, but a
+pool 400 units across needs about forty of them before the rings stop showing, and that is
+a great deal of overdraw every frame for a worse picture.
+
+The scan lines are a four-pixel repeating texture stretched over the stage, not two hundred
+thin lines. Drawn as lines they cost **three milliseconds of an eight millisecond frame** -
+a thin blended quad is not cheap under 8x multisampling, and two hundred of them are not
+cheap at all. As one texture they cost almost nothing. With that change the heaviest screen
+renders in 6.2 ms at 1920 x 1080: **161 fps against a 60 fps cap**.
 
 ## Resolution: two coordinate systems
 
@@ -353,8 +398,8 @@ The backdrop's gradients - the sky, the flames and the vignette - are drawn as t
 strips with a colour at each corner rather than as stacks of flat rectangles. Sixty-four
 bands across eight hundred units is fine at 1280 x 800 and shows countable steps once the
 picture is magnified; interpolating across a quad has no steps in it and costs one draw
-instead of sixty-four. The whole menu screen, backdrop and all, measures 4.65 ms a frame at
-1920 x 1080 with 8x multisampling - 215 fps against a 60 fps cap.
+instead of sixty-four. The heaviest screen, backdrop and all, measures 6.2 ms a frame at
+1920 x 1080 with 8x multisampling - 161 fps against a 60 fps cap.
 
 ## Sound
 

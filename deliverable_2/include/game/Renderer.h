@@ -55,10 +55,32 @@ public:
                        sf::Color colour, float strength);
 
     // SFML has no rounded rectangle, so one is built from a convex outline with arcs at
-    // the corners. Every panel in the game goes through this, which is most of why the
-    // interface stopped looking like a debug view.
+    // the corners. Kept because the light pools and a few small plates still want a soft
+    // corner; the panels themselves no longer do.
     void drawRoundedRect(sf::RenderTarget& window, sf::Vector2f position, sf::Vector2f size,
                          float radius, sf::Color fill, sf::Color outline, float thickness);
+
+    // A chamfered rectangle: the corners are cut off at 45 degrees rather than rounded.
+    // This is the shape of every surface in the game. A rounded corner reads as a card in
+    // a web page; a cut corner reads as a panel on a machine, which is the world this
+    // interface is meant to belong to.
+    void drawChamfer(sf::RenderTarget& window, sf::Vector2f position, sf::Vector2f size,
+                     float cut, sf::Color fill, sf::Color outline, float thickness);
+
+    // Short L-shaped marks at the four corners of a panel - the registration brackets of
+    // a targeting overlay. They are what make a panel look aimed rather than placed.
+    void drawCorners(sf::RenderTarget& window, sf::Vector2f position, sf::Vector2f size,
+                     float length, sf::Color colour, float thickness);
+
+    // Headings are uppercase and widely tracked. No display face can be relied on being
+    // installed, and shipping one raises a licensing question a coursework submission
+    // should not have to answer, so the body face is tracked out instead: at this size
+    // and this spacing it reads as a machine's labelling rather than as prose.
+    void drawDisplay(sf::RenderTarget& window, const std::string& text, float x, float y,
+                     unsigned int size, sf::Color colour, float tracking);
+    void drawDisplayCentred(sf::RenderTarget& window, const std::string& text, float centreX,
+                            float y, unsigned int size, sf::Color colour, float tracking);
+    float displayWidth(const std::string& text, unsigned int size, float tracking);
 
     void drawCanvasFrame(sf::RenderTarget& window, const std::string& heading,
                          const std::string& prompt);
@@ -83,6 +105,9 @@ public:
     // headers run into each other, so tabular text gets its own typeface.
     void drawMono(sf::RenderTarget& window, const std::string& text, float x, float y,
                   unsigned int size, sf::Color colour);
+    // The fixed-width face measures differently from the proportional one, so anything
+    // that sizes a plate around mono text has to ask the right face how wide it is.
+    float monoWidth(const std::string& text, unsigned int size);
     bool hasMonoFont() const { return monoReady; }
     void drawTextCentred(sf::RenderTarget& window, const std::string& text, float centreX,
                          float y, unsigned int size, sf::Color colour);
@@ -109,6 +134,19 @@ private:
     void ensureLightTexture();
     sf::Texture lightTexture;
     bool lightReady;
+
+    // The abstract network drawn behind every screen. Positions are derived from the
+    // node's index rather than from a random number generator, so the same city sits
+    // behind the game on every run and a screenshot can be compared with an older one.
+    void drawNetworkField(sf::RenderTarget& window, float left, float width, float height);
+
+    // Four pixels tall, one dark row in four, set to repeat. Drawn once, stretched over
+    // the whole stage, it is the scan-line texture of a cheap display. The alternative -
+    // two hundred thin lines a frame - measured at three milliseconds of the frame's
+    // eight, because a thin blended quad under 8x multisampling is not cheap.
+    void ensureScanTexture();
+    sf::Texture scanTexture;
+    bool scanReady;
 
     sf::Font typeface;
     sf::Font monoTypeface;
