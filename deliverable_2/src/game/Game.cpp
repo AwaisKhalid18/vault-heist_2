@@ -18,9 +18,30 @@ bool Game::prepare(Renderer* sharedRenderer) {
 }
 
 int Game::run() {
-    window.create(sf::VideoMode({Theme::windowWidth(), Theme::windowHeight()}),
-                  "Vault Heist: The Escape Network");
+    // Multisampling has to be asked for when the context is made; it cannot be turned on
+    // afterwards. Every district is a circle and every street a rotated rectangle, so
+    // without it the whole city is drawn with staircased edges.
+    sf::ContextSettings settings;
+    settings.antiAliasingLevel = Theme::antiAliasing();
+
+    // Full HD, unless the desktop is smaller than that - a 1920 x 1080 window on a 1366 x 768
+    // laptop opens with its bottom half off screen and its buttons unreachable. Shrinking in
+    // steps keeps the aspect ratio, and because the layout is mapped through a view rather
+    // than measured in pixels, a smaller window shows the same picture, just smaller.
+    sf::Vector2u desktop = sf::VideoMode::getDesktopMode().size;
+    unsigned int pixelWidth  = Theme::windowWidth();
+    unsigned int pixelHeight = Theme::windowHeight();
+    while (pixelWidth > desktop.x || pixelHeight + 80u > desktop.y) {
+        pixelWidth  = pixelWidth * 4u / 5u;
+        pixelHeight = pixelHeight * 4u / 5u;
+        if (pixelWidth < 640u) { break; }
+    }
+
+    window.create(sf::VideoMode({pixelWidth, pixelHeight}),
+                  "Vault Heist: The Escape Network",
+                  sf::Style::Default, sf::State::Windowed, settings);
     window.setFramerateLimit(60);
+    window.setView(Theme::stageView(window.getSize()));
 
     if (!prepare(0)) {
         // Without a face nothing can be labelled, and an unlabelled graph teaches nothing.
@@ -75,8 +96,8 @@ void Game::goToScreen(int screenId) {
 
 void Game::drawTransition(sf::RenderTarget& target) {
     if (transition <= 0.0f) { return; }
-    sf::RectangleShape veil(sf::Vector2f((float)Theme::windowWidth(),
-                                         (float)Theme::windowHeight()));
+    sf::RectangleShape veil(sf::Vector2f(Theme::stageWidth(), Theme::layoutHeight()));
+    veil.setPosition(sf::Vector2f(Theme::stageLeft(), 0.0f));
     veil.setFillColor(Theme::withAlpha(sf::Color(4, 5, 9), transition * 0.85f));
     target.draw(veil);
 }
@@ -99,6 +120,13 @@ void Game::handleEvent(const sf::Event& event) {
         running = false;
         return;
     }
+    // The layout is a fixed size in layout units, so a resize does not reflow anything - it
+    // only changes how much of the stage is visible either side of it. Recomputing the view
+    // from the new pixel size keeps the scale equal on both axes, so nothing is stretched.
+    if (const sf::Event::Resized* resized = event.getIf<sf::Event::Resized>()) {
+        window.setView(Theme::stageView(resized->size));
+        return;
+    }
     if (const sf::Event::KeyPressed* key = event.getIf<sf::Event::KeyPressed>()) {
         handleKey(key->code);
         return;
@@ -106,12 +134,15 @@ void Game::handleEvent(const sf::Event& event) {
     if (const sf::Event::MouseButtonPressed* click
             = event.getIf<sf::Event::MouseButtonPressed>()) {
         if (click->button == sf::Mouse::Button::Left) {
-            handleClick(sf::Vector2f((float)click->position.x, (float)click->position.y));
+            handleClick(window.mapPixelToCoords(click->position));
         }
         return;
     }
     if (const sf::Event::MouseMoved* move = event.getIf<sf::Event::MouseMoved>()) {
-        handleHover(sf::Vector2f((float)move->position.x, (float)move->position.y));
+        // mapPixelToCoords runs the view backwards, turning a pixel the player clicked into
+        // the layout coordinate the city was drawn at. Without it every hit test would be
+        // out by the full HD scale factor and nothing on the canvas would be clickable.
+        handleHover(window.mapPixelToCoords(move->position));
     }
 }
 

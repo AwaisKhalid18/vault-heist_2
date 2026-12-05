@@ -17,16 +17,63 @@ namespace vh {
 
 static bool capture(Game& game, const std::string& path, unsigned int width,
                     unsigned int height) {
+    // Why this is supersampled rather than multisampled.
+    //
+    // The window asks its context for 8x multisampling, which is what keeps the circles and
+    // the rotated street rectangles from being drawn with staircased edges. Asking a render
+    // texture for the same thing works and looks the same - but it stopped these captures
+    // being reproducible. Two runs of --shots, same frozen clock, same everything, produced
+    // files with different checksums, because resolving a multisampled buffer on this driver
+    // does not round every sample the same way twice.
+    //
+    // So the captures take the other road to the same place: draw at twice the width and
+    // twice the height with no multisampling at all, then average each 2x2 block down. That
+    // is deterministic - it is just integer arithmetic on pixels - and it anti-aliases
+    // everything in the frame including the insides of the glyphs, which multisampling does
+    // not touch. It costs a larger buffer and one pass over it, which no player ever waits
+    // on because this mode does not run during play.
+    const unsigned int factor = 2u;
+
     sf::RenderTexture target;
-    if (!target.resize(sf::Vector2u(width, height))) {
+    if (!target.resize(sf::Vector2u(width * factor, height * factor))) {
         std::cout << "could not create a render target\n";
         return false;
     }
+
+    // The view is set from the final aspect ratio, which the oversized buffer shares, so the
+    // picture is identical to the window's - only sampled more finely.
+    target.setView(Theme::stageView(sf::Vector2u(width, height)));
     target.clear(Theme::background());
     game.drawCurrentScreen(target);
     target.display();
 
-    if (!target.getTexture().copyToImage().saveToFile(path)) {
+    sf::Image large = target.getTexture().copyToImage();
+    sf::Image small(sf::Vector2u(width, height), sf::Color::Black);
+
+    const unsigned int block = factor * factor;
+    for (unsigned int y = 0; y < height; y = y + 1) {
+        for (unsigned int x = 0; x < width; x = x + 1) {
+            unsigned int r = 0;
+            unsigned int g = 0;
+            unsigned int b = 0;
+            unsigned int a = 0;
+            for (unsigned int dy = 0; dy < factor; dy = dy + 1) {
+                for (unsigned int dx = 0; dx < factor; dx = dx + 1) {
+                    sf::Color sample =
+                        large.getPixel(sf::Vector2u(x * factor + dx, y * factor + dy));
+                    r = r + (unsigned int)sample.r;
+                    g = g + (unsigned int)sample.g;
+                    b = b + (unsigned int)sample.b;
+                    a = a + (unsigned int)sample.a;
+                }
+            }
+            small.setPixel(sf::Vector2u(x, y),
+                           sf::Color((std::uint8_t)(r / block), (std::uint8_t)(g / block),
+                                     (std::uint8_t)(b / block), (std::uint8_t)(a / block)));
+        }
+    }
+
+    if (!small.saveToFile(path)) {
         std::cout << "could not write " << path << "\n";
         return false;
     }
