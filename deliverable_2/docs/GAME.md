@@ -287,10 +287,27 @@ A rejected street is deliberately the one dashed thing that does not move. If ev
 dashed also crawled, the line style would be decoration; because only candidates crawl,
 movement itself is a third cue on top of Section 6.3's colour and line style.
 
-The backdrop is a night city: a vertical gradient, a vignette, and fifty-four lights
-drifting upward at their own speeds. Their positions come from their index rather than a
-random generator, so two runs look identical and one screenshot can be compared with the
-next.
+The backdrop is a night city with something burning out of frame. Six layers, back to
+front: a vertical gradient; three pools of light drifting on circular paths of different
+periods; a fire glow along the bottom whose flicker is two sine waves whose periods do
+not divide into one another, because one wave reads as a pulse and two read as a flame;
+seventy-four embers rising, swaying and burning out as they climb; a faint scrolling map
+grid; and the vignette.
+
+Every particle's path comes from its own index rather than from a random generator, so
+two runs of the game look identical and a screenshot taken after a change can be compared
+with one taken before it.
+
+The light is one 256 x 256 image of a radial falloff, built once at startup and then
+stretched and tinted wherever light is needed - the pools, the halo on a district, the
+glow on an ember. Stacking filled circles also works, but a pool 400 pixels across needs
+about forty of them before the rings stop showing, and at three pools plus seventy embers
+that is an enormous amount of overdraw every frame. The textured sprite is smoother and
+costs one draw. Measured on the heaviest screen, the interface renders at about 165 fps
+against a 60 fps cap.
+
+Panels are rounded rectangles with a drop shadow, built from a convex outline with arcs
+at the corners, since SFML has no rounded rectangle of its own.
 
 ## Sound
 

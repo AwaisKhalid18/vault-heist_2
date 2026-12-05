@@ -5,7 +5,8 @@
 
 namespace vh {
 
-Renderer::Renderer() : fontReady(false), monoReady(false), now(0.0f) {}
+Renderer::Renderer()
+    : lightReady(false), fontReady(false), monoReady(false), now(0.0f) {}
 
 // Opens the first face in a list that actually exists. The existence check comes first
 // because a failed open writes to stderr, and probing six paths would print five
@@ -236,12 +237,116 @@ int Renderer::edgeAt(const Graph& graph, sf::Vector2f point) {
 // The night city: a vertical gradient, a vignette that darkens the corners, and a slow
 // drift of lights. Drawn from plain rectangles and circles rather than a shader, so it
 // needs nothing beyond the SFML shapes the rest of the interface already uses.
+void Renderer::ensureLightTexture() {
+    if (lightReady) { return; }
+
+    const unsigned int size = 256u;
+    sf::Image image(sf::Vector2u(size, size), sf::Color(255, 255, 255, 0));
+
+    float centre = (float)size * 0.5f;
+    for (unsigned int y = 0; y < size; y = y + 1) {
+        for (unsigned int x = 0; x < size; x = x + 1) {
+            float dx = ((float)x + 0.5f) - centre;
+            float dy = ((float)y + 0.5f) - centre;
+            float distance = std::sqrt(dx * dx + dy * dy) / centre;
+            if (distance >= 1.0f) { continue; }
+
+            // A smooth shoulder rather than a linear ramp: squaring twice keeps the middle
+            // bright and lets the rim reach zero gently, so no edge is visible where the
+            // sprite ends.
+            float fall = 1.0f - distance;
+            float value = fall * fall * (3.0f - 2.0f * fall);
+            image.setPixel(sf::Vector2u(x, y),
+                           sf::Color(255, 255, 255, (std::uint8_t)(value * value * 255.0f)));
+        }
+    }
+
+    if (lightTexture.loadFromImage(image)) {
+        lightTexture.setSmooth(true);
+        lightReady = true;
+    }
+}
+
+void Renderer::drawSoftLight(sf::RenderTarget& window, sf::Vector2f centre, float radius,
+                             sf::Color colour, float strength) {
+    if (strength <= 0.0f || radius <= 0.0f) { return; }
+    ensureLightTexture();
+    if (!lightReady) { return; }
+
+    float scale = radius / 128.0f;
+    sf::Sprite pool(lightTexture);
+    pool.setOrigin(sf::Vector2f(128.0f, 128.0f));
+    pool.setScale(sf::Vector2f(scale, scale));
+    pool.setPosition(centre);
+    pool.setColor(Theme::withAlpha(colour, strength));
+    window.draw(pool);
+}
+
+void Renderer::drawGlowAt(sf::RenderTarget& window, sf::Vector2f centre, float radius,
+                          sf::Color colour, float strength) {
+    // The same sprite, drawn tighter and brighter. A halo on a district is only a small
+    // pool of light with a shorter reach.
+    drawSoftLight(window, centre, radius * 2.6f, colour, strength * 0.60f);
+}
+
+void Renderer::drawRoundedRect(sf::RenderTarget& window, sf::Vector2f position,
+                               sf::Vector2f size, float radius, sf::Color fill,
+                               sf::Color outline, float thickness) {
+    if (radius < 0.5f || size.x < radius * 2.0f || size.y < radius * 2.0f) {
+        sf::RectangleShape plain(size);
+        plain.setPosition(position);
+        plain.setFillColor(fill);
+        plain.setOutlineColor(outline);
+        plain.setOutlineThickness(thickness);
+        window.draw(plain);
+        return;
+    }
+
+    const int perCorner = 6;
+    sf::ConvexShape shape;
+    shape.setPointCount(perCorner * 4);
+
+    // Corner centres, clockwise from the top left.
+    float cx[4];
+    float cy[4];
+    cx[0] = position.x + radius;            cy[0] = position.y + radius;
+    cx[1] = position.x + size.x - radius;   cy[1] = position.y + radius;
+    cx[2] = position.x + size.x - radius;   cy[2] = position.y + size.y - radius;
+    cx[3] = position.x + radius;            cy[3] = position.y + size.y - radius;
+
+    const float quarter = 1.5707963f;
+    int index = 0;
+    for (int corner = 0; corner < 4; corner = corner + 1) {
+        float base = quarter * (float)corner - 3.1415927f;
+        for (int step = 0; step < perCorner; step = step + 1) {
+            float angle = base + quarter * ((float)step / (float)(perCorner - 1));
+            shape.setPoint((std::size_t)index,
+                           sf::Vector2f(cx[corner] + std::cos(angle) * radius,
+                                        cy[corner] + std::sin(angle) * radius));
+            index = index + 1;
+        }
+    }
+
+    shape.setFillColor(fill);
+    shape.setOutlineColor(outline);
+    shape.setOutlineThickness(thickness);
+    window.draw(shape);
+}
+
+// The night city, burning somewhere out of frame.
+//
+// Five layers, back to front: a vertical gradient, three slow pools of light, a flickering
+// fire glow along the bottom, a field of rising embers, and the vignette. Every one of them
+// is driven by `now` and by the particle's own index, never by a random number generator -
+// so the backdrop moves, but two runs of the game move identically and a screenshot taken
+// today can be compared with one taken last week.
 void Renderer::drawBackdrop(sf::RenderTarget& window) {
-    const int bands = 56;
     float width = (float)Theme::windowWidth();
     float height = (float)Theme::windowHeight();
-    float bandHeight = height / (float)bands;
 
+    // --- 1. the base gradient ----------------------------------------------------------
+    const int bands = 64;
+    float bandHeight = height / (float)bands;
     for (int i = 0; i < bands; i = i + 1) {
         float t = (float)i / (float)(bands - 1);
         sf::RectangleShape band(sf::Vector2f(width, bandHeight + 1.0f));
@@ -250,32 +355,103 @@ void Renderer::drawBackdrop(sf::RenderTarget& window) {
         window.draw(band);
     }
 
-    // Lights drifting upward, each on its own course and blinking at its own rate. The
-    // positions come from the index rather than a random generator, so two runs of the
-    // game look identical and a screenshot can be compared with the one before it.
-    for (int i = 0; i < 54; i = i + 1) {
-        float lane = std::fmod((float)i * 97.137f, 1.0f);
-        float offset = std::fmod((float)i * 41.731f, 1.0f);
-        float speed = 5.0f + std::fmod((float)i * 13.7f, 11.0f);
-        float y = std::fmod(offset * height + now * speed, height + 20.0f) - 10.0f;
-        float twinkle = 0.35f + 0.65f * Theme::pulse(now, 0.21f + 0.05f * (float)(i % 7));
+    // --- 2. pools of light, drifting -----------------------------------------------------
+    // Three of them, on circular paths of different sizes and periods, so the pattern they
+    // make together never quite repeats inside a sitting.
+    drawSoftLight(window,
+                  sf::Vector2f(230.0f + 90.0f * std::sin(now * 0.07f),
+                               620.0f + 50.0f * std::cos(now * 0.05f)),
+                  440.0f, sf::Color(214, 102, 38),
+                  0.30f + 0.10f * Theme::pulse(now, 0.045f));
+    drawSoftLight(window,
+                  sf::Vector2f(980.0f + 110.0f * std::cos(now * 0.043f),
+                               250.0f + 70.0f * std::sin(now * 0.061f)),
+                  400.0f, sf::Color(48, 96, 190),
+                  0.24f + 0.08f * Theme::pulse(now, 0.037f));
+    drawSoftLight(window,
+                  sf::Vector2f(660.0f + 150.0f * std::sin(now * 0.029f), height + 40.0f),
+                  540.0f, sf::Color(226, 132, 44),
+                  0.26f + 0.10f * Theme::pulse(now, 0.071f));
 
-        sf::CircleShape dot(1.0f + std::fmod((float)i * 7.3f, 1.4f));
-        dot.setPosition(sf::Vector2f(lane * width, height - y));
-        dot.setFillColor(Theme::withAlpha(((i % 5) == 0) ? Theme::accent()
-                                                         : sf::Color(140, 180, 240),
-                                          0.07f + 0.09f * twinkle));
-        window.draw(dot);
+    // --- 3. the fire along the bottom -----------------------------------------------------
+    // Layered bands, each flickering on two sine waves whose periods do not divide into one
+    // another. One wave reads as a pulse; two read as a flame.
+    const int fireBands = 26;
+    for (int i = 0; i < fireBands; i = i + 1) {
+        float up = (float)i / (float)fireBands;
+        float flicker = 0.62f
+                      + 0.24f * std::sin(now * 2.7f + (float)i * 0.45f)
+                      + 0.14f * std::sin(now * 6.1f + (float)i * 1.13f);
+        float alpha = 0.055f * (1.0f - up) * (1.0f - up) * flicker;
+        float bandTop = height - up * 260.0f;
+
+        sf::RectangleShape glow(sf::Vector2f(width, 260.0f * (1.0f - up) + 8.0f));
+        glow.setPosition(sf::Vector2f(0.0f, bandTop));
+        glow.setFillColor(Theme::withAlpha(Theme::mix(sf::Color(236, 118, 36),
+                                                      sf::Color(246, 186, 72), up), alpha));
+        window.draw(glow);
     }
 
-    // Vignette. Thirty thin bands with a squared falloff rather than ten thick ones with
-    // a straight one: the eye picks out an even step in brightness readily, and at ten
-    // bands the corners showed a visible frame instead of a fade.
-    const int steps = 30;
+    // --- 4. embers ------------------------------------------------------------------------
+    // Each rises at its own speed, sways on its own sine, and burns out towards the top.
+    // The larger ones carry a halo; giving every ember one costs several hundred draws a
+    // frame and looks worse, because nothing stands out when everything glows.
+    const int emberCount = 74;
+    for (int i = 0; i < emberCount; i = i + 1) {
+        float lane = std::fmod((float)i * 97.137f, 1.0f);
+        float offset = std::fmod((float)i * 41.731f, 1.0f);
+        float speed = 14.0f + std::fmod((float)i * 13.7f, 30.0f);
+        float life = std::fmod(offset + now * speed / (height + 160.0f), 1.0f);
+
+        float y = height + 60.0f - life * (height + 160.0f);
+        float sway = 26.0f * std::sin(now * (0.5f + std::fmod((float)i * 0.37f, 0.8f))
+                                      + (float)i * 1.7f);
+        float x = lane * width + sway;
+
+        // Bright and hot low down, fading to nothing as it climbs.
+        float heat = 1.0f - life;
+        float flicker = 0.55f + 0.45f * std::sin(now * (3.0f + std::fmod((float)i, 5.0f))
+                                                 + (float)i);
+        float alpha = 0.50f * heat * heat * (0.45f + 0.55f * flicker);
+        float size = 0.9f + std::fmod((float)i * 7.3f, 2.2f);
+
+        sf::Color colour = Theme::mix(sf::Color(255, 176, 72), sf::Color(248, 96, 32),
+                                      std::fmod((float)i * 0.19f, 1.0f));
+
+        if ((i % 5) == 0 && heat > 0.35f) {
+            drawGlowAt(window, sf::Vector2f(x, y), size * 2.6f, colour, alpha * 0.85f);
+        }
+
+        sf::CircleShape spark(size);
+        spark.setOrigin(sf::Vector2f(size, size));
+        spark.setPosition(sf::Vector2f(x, y));
+        spark.setFillColor(Theme::withAlpha(colour, alpha));
+        window.draw(spark);
+    }
+
+    // --- 5. a faint map grid, scrolling very slowly ---------------------------------------
+    // Street blocks seen from above. Almost invisible on purpose: it gives the backdrop a
+    // sense of scale without competing with the graph drawn on top of it.
+    float drift = std::fmod(now * 5.0f, 80.0f);
+    for (int i = -1; i * 80.0f < width + 80.0f; i = i + 1) {
+        sf::RectangleShape line(sf::Vector2f(1.0f, height));
+        line.setPosition(sf::Vector2f((float)i * 80.0f + drift, 0.0f));
+        line.setFillColor(Theme::withAlpha(sf::Color(120, 150, 200), 0.022f));
+        window.draw(line);
+    }
+    for (int i = 0; i * 80.0f < height; i = i + 1) {
+        sf::RectangleShape line(sf::Vector2f(width, 1.0f));
+        line.setPosition(sf::Vector2f(0.0f, (float)i * 80.0f));
+        line.setFillColor(Theme::withAlpha(sf::Color(120, 150, 200), 0.018f));
+        window.draw(line);
+    }
+
+    // --- 6. vignette -----------------------------------------------------------------------
+    const int steps = 26;
     for (int i = 0; i < steps; i = i + 1) {
-        float thickness = 4.0f;
+        float thickness = 5.0f;
         float remaining = 1.0f - (float)i / (float)steps;
-        float alpha = 0.13f * remaining * remaining;
+        float alpha = 0.15f * remaining * remaining;
         sf::Color shade = Theme::withAlpha(sf::Color(0, 0, 0), alpha);
 
         sf::RectangleShape top(sf::Vector2f(width, thickness));
@@ -300,46 +476,40 @@ void Renderer::drawBackdrop(sf::RenderTarget& window) {
     }
 }
 
-void Renderer::drawGlowAt(sf::RenderTarget& window, sf::Vector2f centre, float radius,
-                        sf::Color colour, float strength) {
-    if (strength <= 0.0f) { return; }
-    const int rings = 5;
-    for (int i = rings; i >= 1; i = i - 1) {
-        float scale = 1.0f + 0.30f * (float)i;
-        float alpha = strength * 0.11f * (float)(rings - i + 1) / (float)rings;
-        sf::CircleShape ring(radius * scale);
-        ring.setOrigin(sf::Vector2f(radius * scale, radius * scale));
-        ring.setPosition(centre);
-        ring.setFillColor(Theme::withAlpha(colour, alpha));
-        window.draw(ring);
-    }
-}
-
 void Renderer::drawCard(sf::RenderTarget& window, sf::Vector2f position, sf::Vector2f size,
                         sf::Color fill, sf::Color edge, float edgeWidth, float glow) {
+    const float radius = 9.0f;
+
+    // A shadow underneath, offset downward. Without it a panel floats on the backdrop with
+    // nothing holding it there, which is most of why the old flat rectangles looked unfinished.
+    for (int i = 4; i >= 1; i = i - 1) {
+        float spread = (float)i * 2.2f;
+        drawRoundedRect(window,
+                        sf::Vector2f(position.x - spread * 0.5f, position.y + 2.0f + spread * 0.5f),
+                        sf::Vector2f(size.x + spread, size.y + spread),
+                        radius + spread * 0.4f,
+                        Theme::withAlpha(sf::Color(0, 0, 0), 0.055f),
+                        sf::Color::Transparent, 0.0f);
+    }
+
     if (glow > 0.0f) {
-        // A halo behind the card, which is how the selected menu row reads as selected
-        // even before its border colour is noticed.
         for (int i = 4; i >= 1; i = i - 1) {
             float grow = (float)i * 3.0f;
-            sf::RectangleShape halo(sf::Vector2f(size.x + grow * 2.0f, size.y + grow * 2.0f));
-            halo.setPosition(sf::Vector2f(position.x - grow, position.y - grow));
-            halo.setFillColor(Theme::withAlpha(edge, glow * 0.06f * (float)(5 - i)));
-            window.draw(halo);
+            drawRoundedRect(window,
+                            sf::Vector2f(position.x - grow, position.y - grow),
+                            sf::Vector2f(size.x + grow * 2.0f, size.y + grow * 2.0f),
+                            radius + grow * 0.6f,
+                            Theme::withAlpha(edge, glow * 0.055f * (float)(5 - i)),
+                            sf::Color::Transparent, 0.0f);
         }
     }
 
-    sf::RectangleShape card(size);
-    card.setPosition(position);
-    card.setFillColor(fill);
-    card.setOutlineColor(edge);
-    card.setOutlineThickness(edgeWidth);
-    window.draw(card);
+    drawRoundedRect(window, position, size, radius, fill, edge, edgeWidth);
 
-    // A one-pixel highlight along the top edge, so the surface reads as lit from above.
-    sf::RectangleShape sheen(sf::Vector2f(size.x, 1.0f));
-    sheen.setPosition(position);
-    sheen.setFillColor(Theme::withAlpha(sf::Color(255, 255, 255), 0.05f));
+    // A highlight along the top, so the surface reads as lit from above.
+    sf::RectangleShape sheen(sf::Vector2f(size.x - radius * 2.0f, 1.0f));
+    sheen.setPosition(sf::Vector2f(position.x + radius, position.y + 1.0f));
+    sheen.setFillColor(Theme::withAlpha(sf::Color(255, 255, 255), 0.06f));
     window.draw(sheen);
 }
 
@@ -349,7 +519,14 @@ void Renderer::drawCanvasFrame(sf::RenderTarget& window, const std::string& head
     // the canvas reads as a pane over the city rather than a hole cut out of it.
     drawCard(window, sf::Vector2f(12.0f, 32.0f),
              sf::Vector2f(Theme::canvasWidth() - 24.0f, 756.0f),
-             sf::Color(20, 24, 33, 232), Theme::panelEdge(), 1.0f, 0.0f);
+             sf::Color(16, 20, 29, 214), Theme::panelEdge(), 1.0f, 0.0f);
+
+    // A gold rule under the heading. A small thing, but it gives the column a top edge
+    // to hang from instead of text starting in mid-air.
+    sf::RectangleShape rule(sf::Vector2f(Theme::canvasWidth() - 48.0f, 1.0f));
+    rule.setPosition(sf::Vector2f(24.0f, 64.0f));
+    rule.setFillColor(Theme::withAlpha(Theme::accent(), 0.22f));
+    window.draw(rule);
 
     drawText(window, heading, 24.0f, 42.0f, 19u, Theme::accent());
     drawWrapped(window, prompt, 24.0f, 68.0f, Theme::canvasWidth() - 60.0f, 15u,
