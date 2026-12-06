@@ -14,5 +14,8 @@ obj/
 !.vscode/c_cpp_properties.json
 .idea/
 *.swp
+# Word leaves a lock file beside any document it has open. It is four hundred bytes of
+# nothing and it must never reach the repository.
+~$*
 Thumbs.db
 desktop.ini

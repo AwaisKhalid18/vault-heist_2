@@ -1109,23 +1109,23 @@
     expected  : a wrong click inside a follow-up is counted as a mistake = true
     actual    : a wrong click inside a follow-up is counted as a mistake = true   [PASS]
 
-[66] The campaign opens with Act 1 and nothing else
+[66] The campaign opens with every mission available
     input     : a fresh campaign, no missions cleared
     expected  : 1.1 is open = true
     actual    : 1.1 is open = true   [PASS]
-    expected  : 1.2 is open = true
-    actual    : 1.2 is open = true   [PASS]
-    expected  : 2.1 is locked = false
-    actual    : 2.1 is locked = false   [PASS]
+    expected  : 5.2, the last mission, is open too = true
+    actual    : 5.2, the last mission, is open too = true   [PASS]
+    expected  : every one of the ten is open = true
+    actual    : every one of the ten is open = true   [PASS]
     expected  : stars collected = 0
     actual    : stars collected = 0   [PASS]
     expected  : missions cleared = 0
     actual    : missions cleared = 0   [PASS]
 
-[67] Clearing every mission in turn opens the whole campaign
+[67] Playing every mission in turn collects all thirty stars
     input     : each mission played perfectly, in order
-    expected  : every mission was open by the time it was reached = true
-    actual    : every mission was open by the time it was reached = true   [PASS]
+    expected  : every mission was open when it was reached = true
+    actual    : every mission was open when it was reached = true   [PASS]
     expected  : stars collected = 30
     actual    : stars collected = 30   [PASS]
     expected  : missions cleared = 10

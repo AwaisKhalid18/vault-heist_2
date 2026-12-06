@@ -7,7 +7,7 @@
 # gets handed in.
 #
 #   pip install python-docx
-#   py tools/make_report.py docs/REPORT.md docs/REPORT.docx
+#   py tools/make_report.py docs/REPORT.md docs/Final_Report.docx
 #
 # Deliberately plain: one standard body face at a standard size, black text only, no
 # colour anywhere, because that is what the submission asks for.

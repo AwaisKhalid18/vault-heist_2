@@ -118,7 +118,7 @@ deliverable_2/
 | Document | What is in it |
 |---|---|
 | [`docs/REPORT.pdf`](docs/REPORT.pdf) | **the submission report**, six pages: architecture, representation, algorithms, complexity, testing, limitations |
-| [`docs/REPORT.docx`](docs/REPORT.docx) | the same report in Word, for marking up |
+| [`docs/Final_Report.docx`](docs/Final_Report.docx) | the same report in Word, for marking up |
 | [`docs/REPORT.md`](docs/REPORT.md) | the same report in Markdown - the source the other two are built from |
 | [`docs/WORK_DIVISION.md`](docs/WORK_DIVISION.md) | the two-partner split, the branch model, the contract between the layers |
 | [`docs/ENGINE.md`](docs/ENGINE.md) | graph representations, containers, the full complexity table, and the reasoning behind the awkward parts |
