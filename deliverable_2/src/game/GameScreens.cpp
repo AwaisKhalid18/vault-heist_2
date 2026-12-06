@@ -212,7 +212,7 @@ void Game::drawMap(sf::RenderTarget& window) {
     renderer->drawDisplayCentred(window, "CAMPAIGN MAP", 640.0f, 62.0f, 30u,
                                  Theme::accent(), 6.0f);
     renderer->drawTextCentred(window,
-        "Five acts, ten missions. Clear a mission with at least one star to open the next.",
+        "Five acts, ten missions, every one of them open. Pick any mission and work its rule.",
         640.0f, 104.0f, 15u, Theme::textMuted());
 
     std::string currentAct;

@@ -58,8 +58,23 @@ int LevelManager::clearedCount() const {
 }
 
 bool LevelManager::isUnlocked(int index) const {
-    if (index <= 1) { return true; }            // both of Act 1 are open from the start
-    return stars.at(index - 1) > 0;
+    // Every mission is open from the start.
+    //
+    // The campaign used to gate them: Act 1 was open and each later mission needed the one
+    // before it cleared with at least one star. That is a reasonable rule for a game played
+    // for its own sake, and a bad one for this game's actual use - the ten missions are ten
+    // separate pieces of coursework, and anyone looking at them, a marker or a partner
+    // included, needs to reach Mission 5.2 without first playing nine others.
+    //
+    // Nothing else changed. Stars are still recorded per mission, clearedCount() and
+    // totalStars() still mean what they meant, and the campaign still tracks progress - it
+    // simply no longer withholds anything. To put the gate back, restore these two lines:
+    //
+    //     if (index <= 1) { return true; }
+    //     return stars.at(index - 1) > 0;
+    //
+    (void)index;
+    return true;
 }
 
 // Runs the engine on the level's own graph and keeps the answer. Nothing in the campaign

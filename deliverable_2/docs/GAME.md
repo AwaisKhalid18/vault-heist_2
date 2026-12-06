@@ -236,8 +236,10 @@ It checks, per mission:
   missing-item and extra-item counts are reported separately.
 - **Playback controls** — step, back, run, restart. Stepping to the end and walking back
   returns the identical state, and restart returns the mission to its opening state.
-- **Campaign progression** — a mission unlocks only when the one before it is cleared with
-  at least one star.
+- **Campaign progression** — every mission is open from the start, and stars are recorded
+  per mission as they are earned. The campaign used to gate each mission behind the one
+  before it; that gate was removed because the ten missions are ten separate pieces of
+  coursework, and reaching 5.2 should not require playing nine others first.
 
 The report is generated the same way as the engine's:
 

@@ -724,15 +724,26 @@ static void checkFollowUpQuestions(TestRunner& runner, LevelManager& campaign) {
 static void checkCampaignProgression(TestRunner& runner) {
     LevelManager campaign;
 
-    runner.beginCase("The campaign opens with Act 1 and nothing else",
+    runner.beginCase("The campaign opens with every mission available",
                      "a fresh campaign, no missions cleared");
+    // The gate was removed deliberately: the ten missions are ten separate pieces of
+    // coursework, and reaching 5.2 should not require playing nine others first. This
+    // case is what holds that decision in place, so a later change cannot quietly
+    // reintroduce the lock without a test going red.
+    bool allOpenFromTheStart = true;
+    for (int i = 0; i < campaign.levelCount(); i = i + 1) {
+        if (!campaign.isUnlocked(i)) { allOpenFromTheStart = false; break; }
+    }
     runner.expectTrue("1.1 is open", campaign.isUnlocked(0));
-    runner.expectTrue("1.2 is open", campaign.isUnlocked(1));
-    runner.expectFalse("2.1 is locked", campaign.isUnlocked(2));
+    runner.expectTrue("5.2, the last mission, is open too", campaign.isUnlocked(9));
+    runner.expectTrue("every one of the ten is open", allOpenFromTheStart);
+
+    // Opening the missions is not the same as awarding their stars, and this is the pair
+    // of checks that says so.
     runner.expectText("stars collected", "0", TextUtil::fromInt(campaign.totalStars()));
     runner.expectText("missions cleared", "0", TextUtil::fromInt(campaign.clearedCount()));
 
-    runner.beginCase("Clearing every mission in turn opens the whole campaign",
+    runner.beginCase("Playing every mission in turn collects all thirty stars",
                      "each mission played perfectly, in order");
     bool everyOneOpenedInTurn = true;
     for (int i = 0; i < campaign.levelCount(); i = i + 1) {
@@ -742,8 +753,7 @@ static void checkCampaignProgression(TestRunner& runner) {
         MissionDriver::playPerfectly(session);
         campaign.recordStars(i, session.stars());
     }
-    runner.expectTrue("every mission was open by the time it was reached",
-                      everyOneOpenedInTurn);
+    runner.expectTrue("every mission was open when it was reached", everyOneOpenedInTurn);
     runner.expectText("stars collected", "30", TextUtil::fromInt(campaign.totalStars()));
     runner.expectText("missions cleared", "10",
                       TextUtil::fromInt(campaign.clearedCount()));
